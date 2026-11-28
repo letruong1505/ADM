@@ -11,6 +11,8 @@ on:
 jobs:
   generate:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -20,8 +22,11 @@ jobs:
         run: dotnet tool install --global dotnet-ef --version 8.0.11
       - name: Add migration
         run: dotnet ef migrations add "${{ inputs.name }}" -p src/AssetManager.Data/AssetManager.Data.csproj -s src/AssetManager.Api/AssetManager.Api.csproj -o Migrations
-      - name: Upload migration files
-        uses: actions/upload-artifact@v4
-        with:
-          name: migration-files
-          path: src/AssetManager.Data/Migrations/**
+      - name: Commit migration files
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/AssetManager.Data/Migrations
+          git commit -m "Migration: ${{ inputs.name }}"
+          git push origin HEAD:${{ github.ref_name }}

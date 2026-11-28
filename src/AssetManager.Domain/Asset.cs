@@ -73,6 +73,37 @@ public sealed class Asset
         Status = status;
     }
 
+    /// <summary>
+    /// Đổi người quản lý và phòng ban (mục 7.5). Không đổi vị trí, không sinh phiếu điều chuyển.
+    /// Bắt buộc có người nhận bàn giao và lý do; trả về bản ghi lịch sử để lưu cùng tài sản.
+    /// </summary>
+    public CustodyChange ChangeCustodian(
+        Guid? departmentId,
+        Guid managerId,
+        DateOnly effectiveDate,
+        string reason,
+        string? documentRef,
+        Guid recordedByUserId,
+        DateTimeOffset now)
+    {
+        if (Status is AssetStatus.Disposed or AssetStatus.Sold)
+            throw new DomainRuleException($"Tài sản {Code} đã thanh lý hoặc nhượng bán, không thể đổi người quản lý.");
+        if (managerId == Guid.Empty)
+            throw new DomainRuleException("Tài sản không được để trống người quản lý. Chọn người nhận bàn giao.");
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new DomainRuleException("Cần ghi lý do đổi người quản lý hoặc phòng ban.");
+        if (ManagerId == managerId && DepartmentId == departmentId)
+            throw new DomainRuleException("Người quản lý và phòng ban không thay đổi.");
+
+        var change = new CustodyChange(
+            Id, effectiveDate, DepartmentId, departmentId, ManagerId, managerId,
+            reason.Trim(), documentRef, recordedByUserId, now);
+
+        DepartmentId = departmentId;
+        ManagerId = managerId;
+        return change;
+    }
+
     public void AssignTo(Guid? departmentId, Guid? managerId)
     {
         DepartmentId = departmentId;

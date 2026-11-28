@@ -21,6 +21,8 @@ public sealed class AppDbContext : DbContext
     public DbSet<UserAccount> Users => Set<UserAccount>();
     public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
+    public DbSet<CustodyChange> CustodyChanges => Set<CustodyChange>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

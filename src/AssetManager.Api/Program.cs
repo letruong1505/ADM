@@ -44,6 +44,7 @@ app.MapAuthEndpoints();
 app.MapAdminEndpoints();
 app.MapAssetEndpoints();
 app.MapTransferEndpoints();
+app.MapNotificationEndpoints();
 
 if (!app.Environment.IsEnvironment("Testing"))
 {

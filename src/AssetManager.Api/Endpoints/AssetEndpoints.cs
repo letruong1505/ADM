@@ -1,5 +1,6 @@
 using AssetManager.Api.Auth;
 using AssetManager.Data.Repositories;
+using AssetManager.Data.Auditing;
 using AssetManager.Domain;
 
 namespace AssetManager.Api.Endpoints;
@@ -62,5 +63,38 @@ public static class AssetEndpoints
             await uow.SaveChangesAsync();
             return Results.Ok(Views.AssetView(asset));
         }).RequireAuthorization(Policies.AssetWrite);
+
+        // Đổi người quản lý hoặc phòng ban (mục 7.5). Chỉ kế toán, trong phạm vi chi nhánh được giao.
+        app.MapPost("/api/assets/{id:guid}/custodian", async (Guid id, ChangeCustodianRequest req, BranchScopeService scope, IAssetRepository assets, IBranchRepository branches, ICustodyRepository custody, ICurrentUser me, IUnitOfWork uow) =>
+        {
+            var asset = await assets.GetByIdAsync(id);
+            if (asset is null || !Scope.Allows(await scope.ScopeAsync(), asset.CurrentBranchId, asset.OwnerBranchId))
+                return Results.NotFound();
+            if (req.DepartmentId is { } deptId && !await branches.DepartmentBelongsToBranchAsync(deptId, asset.CurrentBranchId))
+                return Responses.Error(422, "Phòng ban không thuộc chi nhánh đang giữ tài sản.");
+
+            var change = asset.ChangeCustodian(
+                req.DepartmentId, req.ManagerId, req.EffectiveDate, req.Reason, req.DocumentRef,
+                me.UserId ?? Guid.Empty, DateTimeOffset.UtcNow);
+            custody.Add(change);
+            await uow.SaveChangesAsync();
+
+            return Results.Ok(new { asset.Id, asset.ManagerId, asset.DepartmentId, historyId = change.Id });
+        }).RequireAuthorization(Policies.AssetWrite);
+
+        // Lịch sử người quản lý và phòng ban, mới nhất trước.
+        app.MapGet("/api/assets/{id:guid}/custody-history", async (Guid id, BranchScopeService scope, IAssetRepository assets, ICustodyRepository custody) =>
+        {
+            var asset = await assets.GetByIdAsync(id);
+            if (asset is null || !Scope.Allows(await scope.ScopeAsync(), asset.CurrentBranchId, asset.OwnerBranchId))
+                return Results.NotFound();
+
+            var items = await custody.ListForAssetAsync(id);
+            return Results.Ok(items.Select(c => new
+            {
+                c.Id, c.EffectiveDate, c.FromDepartmentId, c.ToDepartmentId,
+                c.FromManagerId, c.ToManagerId, c.Reason, c.DocumentRef, c.RecordedByUserId, c.RecordedAtUtc
+            }));
+        }).RequireAuthorization(Policies.BranchRead);
     }
 }

@@ -42,6 +42,7 @@ public interface IUserRepository
     Task<IReadOnlyList<UserAccount>> ListAsync(CancellationToken ct = default);
     Task<bool> AnyAsync(CancellationToken ct = default);
     Task<int> CountActiveAccountantsAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Guid>> ListActiveAccountantIdsAsync(CancellationToken ct = default);
     void Add(UserAccount user);
 }
 
@@ -52,6 +53,22 @@ public interface ISessionRepository
     /// <summary>Thu hồi mọi phiên của người dùng. Cần gọi IUnitOfWork.SaveChangesAsync sau đó.</summary>
     Task RevokeAllForUserAsync(Guid userId, CancellationToken ct = default);
     void Add(UserSession session);
+}
+
+public interface ICustodyRepository
+{
+    Task<IReadOnlyList<CustodyChange>> ListForAssetAsync(Guid assetId, CancellationToken ct = default);
+    void Add(CustodyChange change);
+}
+
+public interface INotificationRepository
+{
+    /// <summary>Thông báo mới nhất trước.</summary>
+    Task<IReadOnlyList<Notification>> ListForUserAsync(Guid userId, int take, CancellationToken ct = default);
+
+    /// <summary>Chỉ trả về thông báo thuộc về người dùng đó.</summary>
+    Task<Notification?> GetForUserAsync(Guid id, Guid userId, CancellationToken ct = default);
+    void Add(Notification notification);
 }
 
 public interface IAuditRepository
@@ -154,6 +171,9 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Users.AnyAsync(ct);
 
+    public async Task<IReadOnlyList<Guid>> ListActiveAccountantIdsAsync(CancellationToken ct = default) =>
+        await db.Users.Where(u => u.Role == UserRole.Accountant && u.IsActive).Select(u => u.Id).ToListAsync(ct);
+
     public Task<int> CountActiveAccountantsAsync(CancellationToken ct = default) =>
         db.Users.CountAsync(u => u.Role == UserRole.Accountant && u.IsActive, ct);
 
@@ -182,4 +202,31 @@ public sealed class AuditRepository(AppDbContext db) : IAuditRepository
 {
     public async Task<IReadOnlyList<AuditEntry>> ListRecentAsync(int take, CancellationToken ct = default) =>
         await db.AuditLog.OrderByDescending(a => a.OccurredAtUtc).Take(take).ToListAsync(ct);
+}
+
+public sealed class CustodyRepository(AppDbContext db) : ICustodyRepository
+{
+    public async Task<IReadOnlyList<CustodyChange>> ListForAssetAsync(Guid assetId, CancellationToken ct = default) =>
+        await db.CustodyChanges
+            .Where(c => c.AssetId == assetId)
+            .OrderByDescending(c => c.EffectiveDate)
+            .ThenByDescending(c => c.RecordedAtUtc)
+            .ToListAsync(ct);
+
+    public void Add(CustodyChange change) => db.CustodyChanges.Add(change);
+}
+
+public sealed class NotificationRepository(AppDbContext db) : INotificationRepository
+{
+    public async Task<IReadOnlyList<Notification>> ListForUserAsync(Guid userId, int take, CancellationToken ct = default) =>
+        await db.Notifications
+            .Where(n => n.RecipientUserId == userId)
+            .OrderByDescending(n => n.CreatedAtUtc)
+            .Take(take)
+            .ToListAsync(ct);
+
+    public Task<Notification?> GetForUserAsync(Guid id, Guid userId, CancellationToken ct = default) =>
+        db.Notifications.FirstOrDefaultAsync(n => n.Id == id && n.RecipientUserId == userId, ct);
+
+    public void Add(Notification notification) => db.Notifications.Add(notification);
 }

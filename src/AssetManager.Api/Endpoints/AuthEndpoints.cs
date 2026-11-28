@@ -76,7 +76,7 @@ public static class AuthEndpoints
         }).RequireAuthorization(Policies.PasswordChangeAllowed);
 
         // Khôi phục tài khoản kế toán bằng mã khôi phục. Mã cũ mất hiệu lực, mã mới được cấp một lần.
-        group.MapPost("/recover-admin", async (RecoverAdminRequest req, IUserRepository users, ISessionRepository sessions, IUnitOfWork uow) =>
+        group.MapPost("/recover-admin", async (RecoverAdminRequest req, IUserRepository users, ISessionRepository sessions, INotificationRepository notifications, IUnitOfWork uow) =>
         {
             var now = DateTimeOffset.UtcNow;
             var user = await users.GetByUsernameAsync(req.Username);
@@ -99,9 +99,16 @@ public static class AuthEndpoints
             var newKey = RecoveryKey.Generate();
             user.ResetWithRecoveryKey(PasswordHasher.Hash(req.NewPassword), RecoveryKey.Hash(newKey));
             await sessions.RevokeAllForUserAsync(user.Id);
+
+            // Mục 5.2: mỗi lần khôi phục đều thông báo cho các kế toán khác.
+            var message = $"Tài khoản kế toán {user.Username} vừa được khôi phục bằng mã khôi phục lúc {now:yyyy-MM-dd HH:mm} UTC. Nếu không phải bạn thực hiện, hãy kiểm tra nhật ký ngay.";
+            foreach (var recipient in await users.ListActiveAccountantIdsAsync())
+            {
+                if (recipient != user.Id)
+                    notifications.Add(new Notification(recipient, message, now));
+            }
             await uow.SaveChangesAsync();
 
-            // Thông báo cho kế toán khác do lớp email (mục 9) đảm nhiệm; hiện ghi nhật ký qua thay đổi tài khoản.
             return Results.Ok(new { recoveryKey = newKey });
         });
     }

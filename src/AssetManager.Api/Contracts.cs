@@ -13,6 +13,7 @@ public sealed record CreateBranchRequest(string Code, string Name);
 public sealed record CreateDepartmentRequest(string Name);
 public sealed record CreateAssetRequest(string Code, string Name, Guid OwnerBranchId, decimal Cost, int UsefulLifeMonths, DateOnly DepreciationStart);
 public sealed record ChangeStatusRequest(AssetStatus Status);
+public sealed record ChangeCustodianRequest(Guid? DepartmentId, Guid ManagerId, DateOnly EffectiveDate, string Reason, string? DocumentRef);
 public sealed record CreateTransferRequest(string Number, TransferKind Kind, Guid FromBranchId, Guid ToBranchId, Guid? ToDepartmentId, string Reason, DateOnly EffectiveDate);
 public sealed record AssetIdRequest(Guid AssetId);
 public sealed record DiscrepancyRequest(Guid AssetId, string Note);

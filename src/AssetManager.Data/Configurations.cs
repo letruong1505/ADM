@@ -166,3 +166,26 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
         b.HasIndex(x => x.OccurredAtUtc);
     }
 }
+
+internal sealed class CustodyChangeConfiguration : IEntityTypeConfiguration<CustodyChange>
+{
+    public void Configure(EntityTypeBuilder<CustodyChange> b)
+    {
+        b.ToTable("CustodyChanges");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Reason).HasMaxLength(500).IsRequired();
+        b.Property(x => x.DocumentRef).HasMaxLength(200);
+        b.HasIndex(x => new { x.AssetId, x.EffectiveDate });
+    }
+}
+
+internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notification>
+{
+    public void Configure(EntityTypeBuilder<Notification> b)
+    {
+        b.ToTable("Notifications");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Message).HasMaxLength(1000).IsRequired();
+        b.HasIndex(x => new { x.RecipientUserId, x.CreatedAtUtc });
+    }
+}

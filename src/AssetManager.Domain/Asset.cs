@@ -132,7 +132,9 @@ public sealed class Asset
     /// <summary>Số tháng đã khấu hao tính đến ngày <paramref name="asOf"/>, bắt đầu từ tháng khấu hao đầu tiên.</summary>
     public int MonthsElapsed(DateOnly asOf)
     {
-        if (asOf < DepreciationStart) return 0;
+        if (asOf.Year < DepreciationStart.Year ||
+            (asOf.Year == DepreciationStart.Year && asOf.Month < DepreciationStart.Month))
+            return 0;
         var months = (asOf.Year - DepreciationStart.Year) * 12 + (asOf.Month - DepreciationStart.Month) + 1;
         return Math.Min(months, UsefulLifeMonths);
     }

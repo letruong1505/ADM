@@ -27,5 +27,21 @@ internal sealed class TestDb : IDisposable
 
     public AppDbContext Create() => new(_options, CurrentUser);
 
+    internal string RawRows(string sql)
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = sql;
+        using var reader = cmd.ExecuteReader();
+        var rows = new List<string>();
+        while (reader.Read())
+        {
+            var values = new string[reader.FieldCount];
+            for (var i = 0; i < reader.FieldCount; i++)
+                values[i] = $"{reader.GetName(i)}={reader.GetValue(i)}";
+            rows.Add(string.Join(", ", values));
+        }
+        return string.Join(" | ", rows);
+    }
+
     public void Dispose() => _connection.Dispose();
 }

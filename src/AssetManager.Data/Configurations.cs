@@ -154,7 +154,9 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
     {
         b.ToTable("AuditLog");
         b.HasKey(x => x.Id);
-        b.Property(x => x.OccurredAtUtc);
+        // Lưu dạng số ticks UTC để sắp xếp được trên mọi nhà cung cấp (SQLite không sắp xếp DateTimeOffset).
+        b.Property(x => x.OccurredAtUtc)
+            .HasConversion(v => v.UtcTicks, v => new DateTimeOffset(v, TimeSpan.Zero));
         b.Property(x => x.UserId);
         b.Property(x => x.Action).HasMaxLength(20).IsRequired();
         b.Property(x => x.EntityType).HasMaxLength(100).IsRequired();

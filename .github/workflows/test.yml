@@ -17,6 +17,8 @@ jobs:
         run: dotnet test tests/AssetManager.Domain.Tests/AssetManager.Domain.Tests.csproj --configuration Release --logger "trx;LogFileName=domain.trx"
       - name: Run integration tests (Data)
         run: dotnet test tests/AssetManager.Data.Tests/AssetManager.Data.Tests.csproj --configuration Release --logger "trx;LogFileName=data.trx"
+      - name: Run API tests (HTTP)
+        run: dotnet test tests/AssetManager.Api.Tests/AssetManager.Api.Tests.csproj --configuration Release --logger "trx;LogFileName=api.trx"
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

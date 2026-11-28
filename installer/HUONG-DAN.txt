@@ -1,0 +1,21 @@
+﻿HƯỚNG DẪN CÀI ĐẶT THỬ - PHẦN MỀM QUẢN LÝ TÀI SẢN
+
+Yêu cầu:
+- Windows 10 (22H2) hoặc Windows 11, 64-bit.
+- Tài khoản có quyền quản trị (Administrator).
+- Khoảng 2 GB ổ trống. Máy cần kết nối Internet nếu có cập nhật Windows.
+
+Các bước:
+1. Giải nén toàn bộ file zip vào một thư mục (ví dụ Desktop), không chạy trực tiếp từ trong file zip.
+2. Chuột phải vào CAI-DAT.bat, chọn "Run as administrator" (Chạy với quyền quản trị viên).
+3. Chờ đến khi thông báo "Cài đặt xong". SQL Server Express sẽ được cài tự động, không cần cấu hình gì.
+4. Mở lối tắt "Quan ly tai san" trên màn hình. Lần đầu sẽ hiện màn hình tạo tài khoản kế toán:
+   - Ghi lại mã khôi phục hiện ra. Mã chỉ hiện một lần.
+   - Đặt mật khẩu mạnh (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt).
+
+Máy khác trong mạng LAN (chỉ cài client):
+- Copy thư mục Client từ C:\Program Files\AssetManager sang máy đó.
+- Sửa appsettings.json: ServerAddress thành http://IP_CUA_MAY_CHU:5000.
+- Mở cổng 5000 trên tường lửa của máy chủ nếu cần.
+
+Gỡ cài đặt: dừng dịch vụ "Quản lý tài sản - API" trong services.msc, xóa thư mục C:\Program Files\AssetManager.

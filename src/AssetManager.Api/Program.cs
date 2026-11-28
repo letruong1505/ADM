@@ -8,6 +8,9 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Khi cài như dịch vụ Windows thì chạy nền; chạy trực tiếp thì không ảnh hưởng.
+builder.Host.UseWindowsService();
+
 // Kiểm thử tích hợp đặt chuỗi SQLite trong bộ nhớ; ứng dụng thật dùng SQL Server.
 var sqliteForTesting = builder.Configuration["AssetManager:SqliteConnection"];
 if (!string.IsNullOrWhiteSpace(sqliteForTesting))

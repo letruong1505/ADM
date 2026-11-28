@@ -1,0 +1,41 @@
+name: Build trial installer
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish API (một file exe)
+        run: >
+          dotnet publish src/AssetManager.Api/AssetManager.Api.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o pkg/api
+      - name: Publish client (một file exe)
+        run: >
+          dotnet publish src/AssetManager.Client/AssetManager.Client.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o pkg/client
+      - name: Tải SQL Server Express
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pkg | Out-Null
+          Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?linkid=2216019' -OutFile 'pkg/SQLEXPR_x64_ENU.exe' -UseBasicParsing
+          $size = (Get-Item 'pkg/SQLEXPR_x64_ENU.exe').Length
+          if ($size -lt 100MB) { throw "File SQL tải về quá nhỏ: $size byte" }
+      - name: Ghép gói cài đặt
+        shell: pwsh
+        run: |
+          Copy-Item installer/install.ps1, installer/CAI-DAT.bat, installer/HUONG-DAN.txt pkg/
+          Compress-Archive -Path pkg/* -DestinationPath AssetManager-Trial-Setup.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AssetManager-Trial-Setup
+          path: AssetManager-Trial-Setup.zip

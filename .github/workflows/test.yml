@@ -26,6 +26,8 @@ jobs:
         env:
           ConnectionStrings__AssetManager: "Server=(localdb)\\MSSQLLocalDB;Database=AssetManager_CI;Trusted_Connection=True;TrustServerCertificate=True"
         run: dotnet ef database update -p src/AssetManager.Data/AssetManager.Data.csproj -s src/AssetManager.Api/AssetManager.Api.csproj
+      - name: Build Windows client (WPF)
+        run: dotnet build src/AssetManager.Client/AssetManager.Client.csproj --configuration Release
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

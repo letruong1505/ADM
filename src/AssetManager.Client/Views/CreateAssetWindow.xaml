@@ -1,0 +1,25 @@
+<Window x:Class="AssetManager.Client.Views.CreateAssetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thêm tài sản" Width="420" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <TextBlock Text="Chi nhánh sở hữu"/>
+        <ComboBox x:Name="BranchBox" Margin="0,0,0,8"/>
+        <TextBlock Text="Mã tài sản (có tiền tố mã chi nhánh, ví dụ HN-TSCD-000001)"/>
+        <TextBox x:Name="CodeBox" Margin="0,0,0,8"/>
+        <TextBlock Text="Tên tài sản"/>
+        <TextBox x:Name="NameBox" Margin="0,0,0,8"/>
+        <TextBlock Text="Nguyên giá (VND)"/>
+        <TextBox x:Name="CostBox" Margin="0,0,0,8"/>
+        <TextBlock Text="Thời gian khấu hao (tháng)"/>
+        <TextBox x:Name="LifeBox" Margin="0,0,0,8"/>
+        <TextBlock Text="Bắt đầu khấu hao từ"/>
+        <DatePicker x:Name="DepreciationStartPicker" Margin="0,0,0,12"/>
+        <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Lưu" IsDefault="True" Click="Save_Click" Width="100"/>
+            <Button Content="Hủy" IsCancel="True" Width="100" Margin="0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

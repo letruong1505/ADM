@@ -1,0 +1,14 @@
+<Window x:Class="AssetManager.Client.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Đăng nhập - Quản lý tài sản" Width="360" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="20">
+        <TextBlock Text="Tên đăng nhập"/>
+        <TextBox x:Name="UsernameBox" Margin="0,0,0,10"/>
+        <TextBlock Text="Mật khẩu"/>
+        <PasswordBox x:Name="PasswordBox" Margin="0,0,0,10"/>
+        <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <Button x:Name="LoginButton" Content="Đăng nhập" Height="32" IsDefault="True" Click="Login_Click"/>
+    </StackPanel>
+</Window>

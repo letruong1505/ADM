@@ -20,8 +20,10 @@ public sealed class DiagnosticTests
                 await ctx.SaveChangesAsync();
             }
 
-            var raw = db.RawRows("SELECT Code, UsefulLifeMonths, CurrentBranchId, OwnerBranchId FROM Assets");
-            var audit = db.RawRows("SELECT EntityType, UserId, Changes FROM AuditLog");
+            var modelProps = string.Join(",", db.Create().Model.FindEntityType(typeof(Asset))!.GetProperties().Select(p => p.Name + "->" + p.GetColumnName()));
+            var cols = db.RawRows("SELECT name AS Name FROM pragma_table_info('Assets')");
+            var raw = modelProps + " || COLS: " + cols;
+            var audit = db.RawRows("SELECT * FROM AuditLog");
 
             using var check = db.Create();
             var asset = await check.Assets.SingleAsync();

@@ -1,0 +1,27 @@
+name: Generate migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Tên migration (ví dụ InitialCreate)'
+        required: true
+        default: 'InitialCreate'
+
+jobs:
+  generate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 8.0.11
+      - name: Add migration
+        run: dotnet ef migrations add "${{ inputs.name }}" -p src/AssetManager.Data/AssetManager.Data.csproj -s src/AssetManager.Api/AssetManager.Api.csproj -o Migrations
+      - name: Upload migration files
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-files
+          path: src/AssetManager.Data/Migrations/**

@@ -2,6 +2,11 @@ namespace AssetManager.Domain;
 
 public sealed class TransferLine
 {
+    private TransferLine()
+    {
+        Asset = null!;
+    }
+
     internal TransferLine(Asset asset)
     {
         Asset = asset;

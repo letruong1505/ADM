@@ -8,6 +8,13 @@ public sealed class Asset
 {
     private AssetStatus _statusBeforeLock = AssetStatus.InStock;
 
+    /// <summary>Dành cho EF Core khi nạp từ cơ sở dữ liệu; không dùng trong nghiệp vụ.</summary>
+    private Asset()
+    {
+        Code = string.Empty;
+        Name = string.Empty;
+    }
+
     public Asset(
         string code,
         string name,

@@ -9,6 +9,13 @@ public sealed class TransferOrder
 {
     private readonly List<TransferLine> _lines = new();
 
+    /// <summary>Dành cho EF Core khi nạp từ cơ sở dữ liệu; không dùng trong nghiệp vụ.</summary>
+    private TransferOrder()
+    {
+        Number = string.Empty;
+        Reason = string.Empty;
+    }
+
     public TransferOrder(
         string number,
         TransferKind kind,

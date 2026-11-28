@@ -117,10 +117,34 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         b.Property(x => x.Username).HasMaxLength(100).IsRequired();
         b.HasIndex(x => x.Username).IsUnique();
         b.Property(x => x.FullName).HasMaxLength(200).IsRequired();
+        b.Property(x => x.Email).HasMaxLength(200);
         b.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.AllBranches);
+        b.Property(x => x.IsActive);
+        b.Property(x => x.MustChangePassword);
         b.Property(x => x.PasswordHash).HasMaxLength(500).IsRequired();
         b.Property(x => x.RecoveryKeyHash).HasMaxLength(500).IsRequired();
+        b.Property(x => x.FailedLoginCount);
         b.Property(x => x.LockedUntilUtc);
+
+        // Danh sách chi nhánh được lưu dạng chuỗi GUID ngăn cách bằng dấu phẩy.
+        b.Ignore(x => x.BranchIds);
+        b.Property<string>("_branchIdsCsv").HasColumnName("BranchIds").HasMaxLength(4000);
+    }
+}
+
+internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
+{
+    public void Configure(EntityTypeBuilder<UserSession> b)
+    {
+        b.ToTable("Sessions");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.UserId);
+        b.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+        b.HasIndex(x => x.TokenHash).IsUnique();
+        b.Property(x => x.CreatedUtc);
+        b.Property(x => x.LastSeenUtc);
+        b.Property(x => x.RevokedUtc);
     }
 }
 

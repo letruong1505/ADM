@@ -19,6 +19,7 @@ public sealed class AppDbContext : DbContext
     public DbSet<Asset> Assets => Set<Asset>();
     public DbSet<TransferOrder> Transfers => Set<TransferOrder>();
     public DbSet<UserAccount> Users => Set<UserAccount>();
+    public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -52,7 +53,8 @@ public sealed class AppDbContext : DbContext
         var userId = _currentUser.UserId;
 
         var entries = ChangeTracker.Entries()
-            .Where(e => e.Entity is not AuditEntry && (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+            // Phiên đăng nhập được cập nhật ở mỗi yêu cầu, nên không ghi vào nhật ký để tránh nhiễu.
+            .Where(e => e.Entity is not AuditEntry && e.Entity is not UserSession && (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
             .ToList();
 
         foreach (var entry in entries)

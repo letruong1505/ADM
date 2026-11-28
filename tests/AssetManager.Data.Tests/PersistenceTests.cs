@@ -109,7 +109,7 @@ public sealed class PersistenceTests : IDisposable
         {
             using (var ctx = db.Create())
             {
-                ctx.Users.Add(new UserAccount("admin", "Quản trị", UserRole.Admin, "secret-hash-value", "recovery-hash-value"));
+                ctx.Users.Add(new UserAccount("admin", "Quản trị", null, UserRole.Admin, "secret-hash-value", "recovery-hash-value"));
                 await ctx.SaveChangesAsync();
             }
 
@@ -156,7 +156,7 @@ public sealed class PersistenceTests : IDisposable
         var now = DateTimeOffset.UtcNow;
         using (var ctx = _db.Create())
         {
-            var user = new UserAccount("ketoan", "Kế toán", UserRole.Accountant, "hash", "recovery");
+            var user = new UserAccount("ketoan", "Kế toán", null, UserRole.Accountant, "hash", "recovery");
             ctx.Users.Add(user);
             await ctx.SaveChangesAsync();
         }

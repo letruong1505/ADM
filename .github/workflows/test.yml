@@ -19,6 +19,13 @@ jobs:
         run: dotnet test tests/AssetManager.Data.Tests/AssetManager.Data.Tests.csproj --configuration Release --logger "trx;LogFileName=data.trx"
       - name: Run API tests (HTTP)
         run: dotnet test tests/AssetManager.Api.Tests/AssetManager.Api.Tests.csproj --configuration Release --logger "trx;LogFileName=api.trx"
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 8.0.11
+      - name: Apply migrations to SQL Server LocalDB
+        shell: pwsh
+        env:
+          ConnectionStrings__AssetManager: "Server=(localdb)\\MSSQLLocalDB;Database=AssetManager_CI;Trusted_Connection=True;TrustServerCertificate=True"
+        run: dotnet ef database update -p src/AssetManager.Data/AssetManager.Data.csproj -s src/AssetManager.Api/AssetManager.Api.csproj
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

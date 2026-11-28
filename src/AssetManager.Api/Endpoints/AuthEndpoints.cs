@@ -75,12 +75,12 @@ public static class AuthEndpoints
             return Results.NoContent();
         }).RequireAuthorization(Policies.PasswordChangeAllowed);
 
-        // Khôi phục tài khoản quản trị bằng mã khôi phục. Mã cũ mất hiệu lực, mã mới được cấp một lần.
+        // Khôi phục tài khoản kế toán bằng mã khôi phục. Mã cũ mất hiệu lực, mã mới được cấp một lần.
         group.MapPost("/recover-admin", async (RecoverAdminRequest req, IUserRepository users, ISessionRepository sessions, IUnitOfWork uow) =>
         {
             var now = DateTimeOffset.UtcNow;
             var user = await users.GetByUsernameAsync(req.Username);
-            if (user is null || user.Role != UserRole.Admin || string.IsNullOrEmpty(user.RecoveryKeyHash))
+            if (user is null || user.Role != UserRole.Accountant || string.IsNullOrEmpty(user.RecoveryKeyHash))
                 return Responses.Error(401, "Thông tin khôi phục không hợp lệ.");
             if (!user.IsActive)
                 return Responses.Error(403, "Tài khoản đã bị khóa.");
@@ -101,7 +101,7 @@ public static class AuthEndpoints
             await sessions.RevokeAllForUserAsync(user.Id);
             await uow.SaveChangesAsync();
 
-            // Thông báo cho quản trị viên khác do lớp email (mục 9) đảm nhiệm; hiện ghi nhật ký qua thay đổi tài khoản.
+            // Thông báo cho kế toán khác do lớp email (mục 9) đảm nhiệm; hiện ghi nhật ký qua thay đổi tài khoản.
             return Results.Ok(new { recoveryKey = newKey });
         });
     }

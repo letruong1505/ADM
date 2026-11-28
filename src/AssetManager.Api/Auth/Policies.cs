@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Authorization;
 namespace AssetManager.Api.Auth;
 
 /// <summary>
-/// Chính sách phân quyền theo vai trò. Quản trị viên không có quyền nghiệp vụ;
-/// người bị buộc đổi mật khẩu chỉ gọi được các endpoint đổi mật khẩu.
+/// Chính sách phân quyền theo vai trò. Người bị buộc đổi mật khẩu chỉ gọi được
+/// các endpoint đổi mật khẩu.
 /// </summary>
 public static class Policies
 {
@@ -19,7 +19,8 @@ public static class Policies
     public static void Configure(AuthorizationOptions options)
     {
         options.AddPolicy(PasswordChangeAllowed, p => p.RequireAuthenticatedUser());
-        options.AddPolicy(Admin, p => Operational(p, UserRole.Admin));
+        // Kế toán quản lý toàn bộ phần mềm, nên quyền quản trị thuộc vai trò Kế toán.
+        options.AddPolicy(Admin, p => Operational(p, UserRole.Accountant));
         options.AddPolicy(AssetWrite, p => Operational(p, UserRole.Accountant));
         options.AddPolicy(BranchRead, p => Operational(p,
             UserRole.Accountant, UserRole.Director, UserRole.BranchManager, UserRole.InventoryCounter));

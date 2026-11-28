@@ -18,15 +18,15 @@ public static class SetupEndpoints
             if (await users.AnyAsync())
                 return Responses.Error(409, "Hệ thống đã được thiết lập. Màn hình này đã bị khóa.");
             if (string.IsNullOrWhiteSpace(req.Email))
-                return Responses.Error(422, "Quản trị viên phải có email.");
+                return Responses.Error(422, "Kế toán phải có email.");
             if (Responses.CheckPassword(req.Password) is { } weak)
                 return weak;
 
             var recoveryKey = RecoveryKey.Generate();
             var admin = new UserAccount(
-                req.Username, req.FullName, req.Email, UserRole.Admin,
+                req.Username, req.FullName, req.Email, UserRole.Accountant,
                 PasswordHasher.Hash(req.Password), RecoveryKey.Hash(recoveryKey));
-            admin.GrantAccess(UserRole.Admin, allBranches: true, Array.Empty<Guid>());
+            admin.GrantAccess(UserRole.Accountant, allBranches: true, Array.Empty<Guid>());
 
             users.Add(admin);
             await uow.SaveChangesAsync();

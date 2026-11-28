@@ -109,7 +109,7 @@ public sealed class PersistenceTests : IDisposable
         {
             using (var ctx = db.Create())
             {
-                ctx.Users.Add(new UserAccount("admin", "Quản trị", null, UserRole.Admin, "secret-hash-value", "recovery-hash-value"));
+                ctx.Users.Add(new UserAccount("admin", "Quản trị", null, UserRole.Accountant, "secret-hash-value", "recovery-hash-value"));
                 await ctx.SaveChangesAsync();
             }
 

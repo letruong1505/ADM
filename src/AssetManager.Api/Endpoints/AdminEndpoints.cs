@@ -26,8 +26,8 @@ public static class AdminEndpoints
                 if (await branches.GetByIdAsync(id) is null)
                     return Responses.Error(422, $"Chi nhánh {id} không tồn tại.");
 
-            // Mã khôi phục chỉ có ở tài khoản quản trị viên (mục 5.2).
-            var recoveryKey = req.Role == UserRole.Admin ? RecoveryKey.Generate() : null;
+            // Mã khôi phục có ở tài khoản kế toán (mục 5.2).
+            var recoveryKey = req.Role == UserRole.Accountant ? RecoveryKey.Generate() : null;
             var temporaryHash = PasswordHasher.Hash(req.TemporaryPassword);
             var user = new UserAccount(
                 req.Username, req.FullName, req.Email, req.Role, temporaryHash,
@@ -46,9 +46,9 @@ public static class AdminEndpoints
             if (user is null)
                 return Responses.Error(404, "Không tìm thấy tài khoản.");
 
-            if (user.Role == UserRole.Admin && user.IsActive && req.Role != UserRole.Admin
-                && await users.CountActiveAdminsAsync() <= 1)
-                return Responses.Error(422, "Không thể gỡ quyền quản trị viên cuối cùng đang hoạt động.");
+            if (user.Role == UserRole.Accountant && user.IsActive && req.Role != UserRole.Accountant
+                && await users.CountActiveAccountantsAsync() <= 1)
+                return Responses.Error(422, "Phải còn ít nhất một kế toán đang hoạt động.");
 
             var branchIds = req.BranchIds ?? new List<Guid>();
             foreach (var branchId in branchIds)
@@ -65,8 +65,8 @@ public static class AdminEndpoints
             var user = await users.GetByIdAsync(id);
             if (user is null)
                 return Responses.Error(404, "Không tìm thấy tài khoản.");
-            if (user.Role == UserRole.Admin && user.IsActive && await users.CountActiveAdminsAsync() <= 1)
-                return Responses.Error(422, "Không thể khóa quản trị viên cuối cùng đang hoạt động.");
+            if (user.Role == UserRole.Accountant && user.IsActive && await users.CountActiveAccountantsAsync() <= 1)
+                return Responses.Error(422, "Phải còn ít nhất một kế toán đang hoạt động.");
 
             user.Deactivate();
             await sessions.RevokeAllForUserAsync(id);

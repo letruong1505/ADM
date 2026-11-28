@@ -41,7 +41,7 @@ public interface IUserRepository
     Task<UserAccount?> GetByUsernameAsync(string username, CancellationToken ct = default);
     Task<IReadOnlyList<UserAccount>> ListAsync(CancellationToken ct = default);
     Task<bool> AnyAsync(CancellationToken ct = default);
-    Task<int> CountActiveAdminsAsync(CancellationToken ct = default);
+    Task<int> CountActiveAccountantsAsync(CancellationToken ct = default);
     void Add(UserAccount user);
 }
 
@@ -154,8 +154,8 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
 
     public Task<bool> AnyAsync(CancellationToken ct = default) => db.Users.AnyAsync(ct);
 
-    public Task<int> CountActiveAdminsAsync(CancellationToken ct = default) =>
-        db.Users.CountAsync(u => u.Role == UserRole.Admin && u.IsActive, ct);
+    public Task<int> CountActiveAccountantsAsync(CancellationToken ct = default) =>
+        db.Users.CountAsync(u => u.Role == UserRole.Accountant && u.IsActive, ct);
 
     public void Add(UserAccount user) => db.Users.Add(user);
 }

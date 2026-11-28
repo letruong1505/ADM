@@ -5,14 +5,14 @@ namespace AssetManager.Domain;
 /// <summary>Vai trò theo mục 5 của đặc tả.</summary>
 public enum UserRole
 {
-    /// <summary>Quản trị hệ thống: cấu hình và tài khoản. Không dùng cho nghiệp vụ hằng ngày.</summary>
-    Admin,
+    /// <summary>
+    /// Kế toán: quản lý toàn bộ phần mềm (tài khoản, cấu hình, chi nhánh, nghiệp vụ tài sản, nhật ký).
+    /// Số kế toán hoạt động tối thiểu luôn lớn hơn 0.
+    /// </summary>
+    Accountant,
 
     /// <summary>Giám đốc/Kiểm soát: xem toàn bộ, chỉ đọc, không duyệt điều chuyển.</summary>
     Director,
-
-    /// <summary>Kế toán tài sản: lập và xử lý điều chuyển, ghi tăng/giảm, khấu hao.</summary>
-    Accountant,
 
     /// <summary>Quản lý chi nhánh: duyệt kiểm kê, xem báo cáo chi nhánh.</summary>
     BranchManager,
@@ -74,10 +74,10 @@ public sealed class UserAccount
 
     public bool CanAccessBranch(Guid branchId) => AllBranches || BranchIds.Contains(branchId);
 
-    /// <summary>Gán vai trò và phạm vi chi nhánh. Quản trị viên và giám đốc luôn có phạm vi toàn bộ.</summary>
+    /// <summary>Gán vai trò và phạm vi chi nhánh. Giám đốc luôn có phạm vi toàn bộ.</summary>
     public void GrantAccess(UserRole role, bool allBranches, IReadOnlyCollection<Guid> branchIds)
     {
-        var all = role is UserRole.Admin or UserRole.Director || allBranches;
+        var all = role == UserRole.Director || allBranches;
         if (!all && branchIds.Count == 0)
             throw new DomainRuleException("Phải chọn ít nhất một chi nhánh hoặc cấp quyền toàn bộ chi nhánh.");
 

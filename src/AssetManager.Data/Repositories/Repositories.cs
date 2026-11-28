@@ -44,7 +44,7 @@ internal sealed class EfUnitOfWork(AppDbContext db) : IUnitOfWork
     public Task<int> SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
 }
 
-internal sealed class BranchRepository(AppDbContext db) : IBranchRepository
+public sealed class BranchRepository(AppDbContext db) : IBranchRepository
 {
     public async Task<IReadOnlyList<Branch>> ListAsync(CancellationToken ct = default) =>
         await db.Branches.OrderBy(b => b.Code).ToListAsync(ct);
@@ -55,7 +55,7 @@ internal sealed class BranchRepository(AppDbContext db) : IBranchRepository
     public void Add(Branch branch) => db.Branches.Add(branch);
 }
 
-internal sealed class AssetRepository(AppDbContext db) : IAssetRepository
+public sealed class AssetRepository(AppDbContext db) : IAssetRepository
 {
     public Task<Asset?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         db.Assets.FirstOrDefaultAsync(a => a.Id == id, ct);
@@ -72,7 +72,7 @@ internal sealed class AssetRepository(AppDbContext db) : IAssetRepository
     public void Add(Asset asset) => db.Assets.Add(asset);
 }
 
-internal sealed class TransferRepository(AppDbContext db) : ITransferRepository
+public sealed class TransferRepository(AppDbContext db) : ITransferRepository
 {
     public Task<TransferOrder?> GetWithLinesAsync(Guid id, CancellationToken ct = default) =>
         db.Transfers
@@ -85,7 +85,7 @@ internal sealed class TransferRepository(AppDbContext db) : ITransferRepository
     public void Add(TransferOrder order) => db.Transfers.Add(order);
 }
 
-internal sealed class UserRepository(AppDbContext db) : IUserRepository
+public sealed class UserRepository(AppDbContext db) : IUserRepository
 {
     public Task<UserAccount?> GetByUsernameAsync(string username, CancellationToken ct = default)
     {

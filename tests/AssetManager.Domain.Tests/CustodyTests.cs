@@ -1,3 +1,4 @@
+using Xunit;
 using AssetManager.Domain;
 
 namespace AssetManager.Domain.Tests;

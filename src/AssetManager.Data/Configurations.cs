@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AssetManager.Data;
 
+// EF Core không ánh xạ theo quy ước các thuộc tính chỉ có getter (get-only), nên mọi thuộc tính
+// như vậy được khai báo tường minh bằng b.Property(...). Thiếu một dòng sẽ làm cột biến mất khi nạp lại.
+
 internal sealed class BranchConfiguration : IEntityTypeConfiguration<Branch>
 {
     public void Configure(EntityTypeBuilder<Branch> b)
@@ -23,6 +26,7 @@ internal sealed class DepartmentConfiguration : IEntityTypeConfiguration<Departm
     {
         b.ToTable("Departments");
         b.HasKey(x => x.Id);
+        b.Property(x => x.BranchId);
         b.Property(x => x.Name).HasMaxLength(200).IsRequired();
         b.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(x => new { x.BranchId, x.Name }).IsUnique();
@@ -38,9 +42,15 @@ internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
         b.Property(x => x.Code).HasMaxLength(50).IsRequired();
         b.HasIndex(x => x.Code).IsUnique();
         b.Property(x => x.Name).HasMaxLength(300).IsRequired();
+        b.Property(x => x.OwnerBranchId);
+        b.Property(x => x.CurrentBranchId);
+        b.Property(x => x.DepartmentId);
+        b.Property(x => x.ManagerId);
+        b.Property(x => x.ActiveTransferId);
         b.Property(x => x.Cost).HasPrecision(18, 0);
-        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.UsefulLifeMonths);
         b.Property(x => x.DepreciationStart);
+        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
 
         // Trạng thái trước khi khóa cho điều chuyển: cần lưu để mở khóa đúng sau khi nạp lại.
         b.Property<AssetStatus>("_statusBeforeLock")
@@ -62,9 +72,13 @@ internal sealed class TransferOrderConfiguration : IEntityTypeConfiguration<Tran
         b.Property(x => x.Number).HasMaxLength(50).IsRequired();
         b.HasIndex(x => x.Number).IsUnique();
         b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
-        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.FromBranchId);
+        b.Property(x => x.ToBranchId);
+        b.Property(x => x.ToDepartmentId);
         b.Property(x => x.Reason).HasMaxLength(500).IsRequired();
         b.Property(x => x.EffectiveDate);
+        b.Property(x => x.CreatedBy);
+        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.DispatchedOn);
         b.Property(x => x.CompletedOn);
 
@@ -116,6 +130,8 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
     {
         b.ToTable("AuditLog");
         b.HasKey(x => x.Id);
+        b.Property(x => x.OccurredAtUtc);
+        b.Property(x => x.UserId);
         b.Property(x => x.Action).HasMaxLength(20).IsRequired();
         b.Property(x => x.EntityType).HasMaxLength(100).IsRequired();
         b.Property(x => x.EntityId).HasMaxLength(200).IsRequired();

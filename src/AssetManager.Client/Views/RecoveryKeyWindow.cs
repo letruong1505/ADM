@@ -13,9 +13,8 @@ public sealed class RecoveryKeyWindow : Window
 
         var confirm = new CheckBox
         {
-            Content = "Tôi đã ghi lại mã này ở nơi an toàn. Mã chỉ hiện một lần.",
-            Margin = new Thickness(0, 0, 0, 12),
-            TextWrapping = TextWrapping.Wrap
+            Content = new TextBlock { Text = "Tôi đã ghi lại mã này ở nơi an toàn. Mã chỉ hiện một lần.", TextWrapping = TextWrapping.Wrap },
+            Margin = new Thickness(0, 0, 0, 12)
         };
         var button = new Button
         {

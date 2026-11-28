@@ -175,6 +175,7 @@ internal sealed class CustodyChangeConfiguration : IEntityTypeConfiguration<Cust
         b.HasKey(x => x.Id);
         b.Property(x => x.Reason).HasMaxLength(500).IsRequired();
         b.Property(x => x.DocumentRef).HasMaxLength(200);
+        b.Property(x => x.RecordedAtUtc).HasConversion(v => v.UtcTicks, t => new DateTimeOffset(t, TimeSpan.Zero));
         b.HasIndex(x => new { x.AssetId, x.EffectiveDate });
     }
 }
@@ -186,6 +187,8 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
         b.ToTable("Notifications");
         b.HasKey(x => x.Id);
         b.Property(x => x.Message).HasMaxLength(1000).IsRequired();
+        b.Property(x => x.CreatedAtUtc).HasConversion(v => v.UtcTicks, t => new DateTimeOffset(t, TimeSpan.Zero));
+        b.Property(x => x.ReadAtUtc).HasConversion(v => v == null ? (long?)null : v.Value.UtcTicks, t => t == null ? (DateTimeOffset?)null : new DateTimeOffset(t.Value, TimeSpan.Zero));
         b.HasIndex(x => new { x.RecipientUserId, x.CreatedAtUtc });
     }
 }

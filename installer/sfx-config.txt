@@ -1,0 +1,5 @@
+;!@Install@!UTF-8!
+Title="Cài đặt Quản lý tài sản"
+BeginPrompt="Cài đặt phần mềm Quản lý tài sản? Máy sẽ cài SQL Server Express và dịch vụ API."
+RunProgram="CAI-DAT.bat"
+;!@InstallEnd@!

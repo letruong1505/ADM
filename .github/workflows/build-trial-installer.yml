@@ -34,8 +34,15 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item installer/install.ps1, installer/CAI-DAT.bat, installer/HUONG-DAN.txt pkg/
-          Compress-Archive -Path pkg/* -DestinationPath AssetManager-Trial-Setup.zip
+          $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          $sfx = 'C:\Program Files\7-Zip\7z.sfx'
+          Push-Location pkg
+          & $sevenZip a -t7z ../payload.7z * -mx=5
+          Pop-Location
+          # Ghép: module SFX + cấu hình + payload = một file exe tự giải nén và chạy CAI-DAT.bat
+          cmd /c "copy /b `"$sfx`" + installer\sfx-config.txt + payload.7z Setup.exe"
+          Write-Host "Setup.exe: $((Get-Item Setup.exe).Length) byte"
       - uses: actions/upload-artifact@v4
         with:
-          name: AssetManager-Trial-Setup
-          path: AssetManager-Trial-Setup.zip
+          name: AssetManager-Setup
+          path: Setup.exe

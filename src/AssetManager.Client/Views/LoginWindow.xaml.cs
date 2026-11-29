@@ -20,6 +20,12 @@ public partial class LoginWindow : Window
     /// <summary>Thông tin người dùng từ API: fullName, role, allBranches, branchIds.</summary>
     public JsonElement User { get; private set; }
 
+    private void Forgot_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new RecoverWindow(_api, UsernameBox.Text.Trim()) { Owner = this };
+        window.ShowDialog();
+    }
+
     private async void Login_Click(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = string.Empty;

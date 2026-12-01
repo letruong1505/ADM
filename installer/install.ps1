@@ -51,18 +51,21 @@ if ($leftovers.Count -gt 0) {
     Write-Host 'Không có file cũ.'
 }
 
-Write-Host '== Bước 4/5: Sao chép phần mềm, dịch vụ API và tường lửa' -ForegroundColor Cyan
+Write-Host '== Bước 4/5: Dừng bản API cũ (nếu có), sao chép phần mềm, dịch vụ API và tường lửa' -ForegroundColor Cyan
+# Dừng dịch vụ và tiến trình cũ TRƯỚC khi chép file, vì file exe đang bị khóa khi còn chạy.
+if (Get-Service $serviceName -ErrorAction SilentlyContinue) {
+    Stop-Service $serviceName -Force -ErrorAction SilentlyContinue
+    sc.exe delete $serviceName | Out-Null
+    Start-Sleep -Seconds 2
+}
+Get-Process -Name 'AssetManager.Api' -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 2
 New-Item -ItemType Directory -Force -Path $serverDir, $clientDir | Out-Null
 Copy-Item -Path (Join-Path $root 'api\*') -Destination $serverDir -Recurse -Force
 Copy-Item -Path (Join-Path $root 'client\*') -Destination $clientDir -Recurse -Force
 # Client trên cùng máy kết nối API tại localhost. Máy khác trong LAN: sửa ServerAddress thành IP của máy này.
 Set-Content -Path (Join-Path $clientDir 'appsettings.json') -Encoding UTF8 -Value '{ "ServerAddress": "http://localhost:5000" }'
 
-if (Get-Service $serviceName -ErrorAction SilentlyContinue) {
-    Stop-Service $serviceName -Force -ErrorAction SilentlyContinue
-    sc.exe delete $serviceName | Out-Null
-    Start-Sleep -Seconds 2
-}
 sc.exe create $serviceName binPath= "`"$serverDir\AssetManager.Api.exe`"" start= auto DisplayName= "Quản lý tài sản - API" | Out-Null
 sc.exe description $serviceName 'Máy chủ API phần mềm quản lý tài sản' | Out-Null
 sc.exe failure $serviceName reset= 86400 actions= restart/60000/restart/60000/restart/60000 | Out-Null

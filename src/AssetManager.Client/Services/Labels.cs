@@ -51,6 +51,28 @@ public static class Labels
         _ => result
     };
 
+    public static string Date(DateOnly? d) => d?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty;
+
+    public static string LocationKind(string kind) => kind switch
+    {
+        "Floor" => "Tầng/khu",
+        "Room" => "Phòng hát",
+        "Storage" => "Kho",
+        "Bar" => "Quầy bar",
+        "Office" => "Văn phòng",
+        "Other" => "Khác",
+        _ => kind
+    };
+
+    public static string AlertKind(string kind) => kind switch
+    {
+        "DepreciationEnded" => "Đã hết khấu hao",
+        "DepreciationEnding" => "Sắp hết khấu hao",
+        "WarrantyEnding" => "Sắp hết bảo hành",
+        "TransferOverdue" => "Phiếu chuyển quá hạn",
+        _ => kind
+    };
+
     /// <summary>Chuyển thời điểm UTC sang giờ địa phương để hiển thị.</summary>
     public static string LocalTime(string utcText) =>
         DateTimeOffset.TryParse(utcText, CultureInfo.InvariantCulture, DateTimeStyles.None, out var t)

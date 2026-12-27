@@ -1,29 +1,45 @@
 <Window x:Class="AssetManager.Client.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Quản lý tài sản" Width="1100" Height="680"
+        Title="Quản lý tài sản - Bar, KTV" Width="1280" Height="760"
         WindowStartupLocation="CenterScreen">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="8">
             <Button x:Name="LogoutButton" DockPanel.Dock="Right" Content="Đăng xuất" Click="Logout_Click" Margin="8,0,0,0"/>
             <Button Content="Làm mới" Click="Refresh_Click" Margin="0"/>
             <TextBlock x:Name="UserText" VerticalAlignment="Center" Margin="12,0"/>
+            <TextBlock x:Name="LicenseText" VerticalAlignment="Center" Margin="12,0" Foreground="DarkGoldenrod"/>
         </DockPanel>
 
-        <TabControl>
+        <TabControl x:Name="Tabs">
             <TabItem Header="Tài sản">
                 <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button x:Name="NewAssetButton" Content="Thêm tài sản" Click="NewAsset_Click"/>
-                        <Button x:Name="AddToTransferButton" Content="Thêm tài sản đang chọn vào phiếu đang chọn" Click="AddToTransfer_Click"/>
+                        <TextBlock Text="Quét mã / tìm:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="ScanBox" Width="220" Margin="0,0,12,0" KeyDown="ScanBox_KeyDown" TextChanged="ScanBox_TextChanged"
+                                 ToolTip="Đặt con trỏ vào đây rồi bắn súng mã vạch, hoặc gõ mã, tên, serial"/>
+                        <Button x:Name="NewAssetButton" Content="Thêm thiết bị" Click="NewAsset_Click"/>
+                        <Button x:Name="EditAssetButton" Content="Sửa chi tiết" Click="EditAsset_Click"/>
+                        <Button x:Name="PlaceAssetButton" Content="Gán tầng/phòng" Click="PlaceAsset_Click"/>
+                        <Button x:Name="PrintLabelButton" Content="In tem mã vạch" Click="PrintLabels_Click"/>
+                        <Button x:Name="AddToTransferButton" Content="Thêm vào phiếu đang chọn" Click="AddToTransfer_Click"/>
                     </StackPanel>
-                    <DataGrid x:Name="AssetGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+                    <TextBlock DockPanel.Dock="Bottom" x:Name="AssetSummary" Margin="0,6,0,0" Foreground="Gray"/>
+                    <DataGrid x:Name="AssetGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" MouseDoubleClick="AssetGrid_MouseDoubleClick">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Mã" Binding="{Binding Code}" Width="150"/>
+                            <DataGridTextColumn Header="Mã" Binding="{Binding Code}" Width="120"/>
                             <DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Chi nhánh hiện tại" Binding="{Binding Branch}" Width="140"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="130"/>
-                            <DataGridTextColumn Header="Nguyên giá" Binding="{Binding Cost}" Width="130"/>
+                            <DataGridTextColumn Header="Nhóm" Binding="{Binding Category}" Width="60"/>
+                            <DataGridTextColumn Header="Loại" Binding="{Binding Kind}" Width="70"/>
+                            <DataGridTextColumn Header="SL" Binding="{Binding Quantity}" Width="40"/>
+                            <DataGridTextColumn Header="Chi nhánh" Binding="{Binding Branch}" Width="90"/>
+                            <DataGridTextColumn Header="Tầng/phòng" Binding="{Binding Location}" Width="130"/>
+                            <DataGridTextColumn Header="Serial" Binding="{Binding Serial}" Width="100"/>
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="95"/>
+                            <DataGridTextColumn Header="Nguyên giá" Binding="{Binding Cost}" Width="100"/>
+                            <DataGridTextColumn Header="Còn lại" Binding="{Binding NetBookValue}" Width="100"/>
+                            <DataGridTextColumn Header="Hết KH/PB" Binding="{Binding DepreciationEnd}" Width="85"/>
+                            <DataGridTextColumn Header="Hết BH" Binding="{Binding WarrantyEnd}" Width="85"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -40,6 +56,9 @@
 
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
                         <Button x:Name="NewTransferButton" Content="Tạo phiếu" Click="NewTransfer_Click"/>
+                        <TextBlock Text="Quét mã thêm vào phiếu:" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                        <TextBox x:Name="TransferScanBox" Width="170" Margin="0,0,12,0" KeyDown="TransferScanBox_KeyDown"
+                                 ToolTip="Chọn phiếu ở dưới, đặt con trỏ vào đây rồi bắn súng mã vạch: lúc lập phiếu thì thêm thiết bị, lúc nhận thì xác nhận đã nhận"/>
                         <StackPanel x:Name="TransferActions" Orientation="Horizontal">
                             <Button Tag="submit" Content="Gửi duyệt" Click="TransferAction_Click"/>
                             <Button Tag="dispatch" Content="Xuất kho" Click="TransferAction_Click"/>

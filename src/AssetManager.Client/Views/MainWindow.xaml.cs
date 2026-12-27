@@ -6,7 +6,12 @@ public partial class MainWindow : Window
 {
     private readonly ApiClient _api;
     private readonly bool _isAccountant;
+    private readonly bool _isAdmin;
     private Dictionary<Guid, string> _branchCodes = new();
+    private OrgData _org = OrgData.Empty;
+    private List<Item<Guid>> _suppliers = new();
+    private List<Item<string>> _categories = new();
+    private List<AssetRow> _allAssets = new();
 
     public MainWindow(ApiClient api, JsonElement user)
     {
@@ -15,10 +20,13 @@ public partial class MainWindow : Window
 
         var role = user.Str("role");
         _isAccountant = role == "Accountant";
-        UserText.Text = $"{user.Str("fullName")} · {Labels.Role(role)}";
+        _isAdmin = _isAccountant && user.TryGetProperty("allBranches", out var all) && all.ValueKind == JsonValueKind.True;
+        UserText.Text = $"{user.Str("fullName")} · {(_isAdmin ? "Kế toán trưởng" : Labels.Role(role))}";
 
         // Chỉ kế toán được ghi; các vai trò khác chỉ xem. API vẫn kiểm tra lại độc lập.
         NewAssetButton.IsEnabled = _isAccountant;
+        EditAssetButton.IsEnabled = _isAccountant;
+        PlaceAssetButton.IsEnabled = _isAccountant;
         AddToTransferButton.IsEnabled = _isAccountant;
         NewTransferButton.IsEnabled = _isAccountant;
         foreach (var button in TransferActions.Children.OfType<Button>())
@@ -26,7 +34,12 @@ public partial class MainWindow : Window
         foreach (var button in LineActions.Children.OfType<Button>())
             button.IsEnabled = _isAccountant;
 
-        Loaded += async (_, _) => await ReloadAllAsync();
+        BuildExtraTabs();
+        Loaded += async (_, _) =>
+        {
+            await ReloadAllAsync();
+            await ShowAlertsOnStartAsync();
+        };
     }
 
     /// <summary>True khi người dùng bấm Đăng xuất; khi đó vòng lặp đăng nhập quay lại màn hình đăng nhập.</summary>
@@ -38,9 +51,15 @@ public partial class MainWindow : Window
         {
             var branches = await _api.GetAsync("/api/branches");
             _branchCodes = branches.EnumerateArray().ToDictionary(b => b.GetGuid("id"), b => b.Str("code"));
+            _org = OrgData.Parse(await _api.GetAsync("/api/org"));
+            _suppliers = (await _api.GetAsync("/api/suppliers")).EnumerateArray()
+                .Select(s => new Item<Guid>(s.GetGuid("id"), s.Str("name"))).ToList();
+            _categories = (await _api.GetAsync("/api/asset-categories")).EnumerateArray()
+                .Select(c => new Item<string>(c.Str("code"), $"{c.Str("code")} - {c.Str("name")}")).ToList();
             await LoadAssetsAsync();
             await LoadTransfersAsync();
             await LoadNotesAsync();
+            await ReloadExtraTabsAsync();
         }
         catch (ApiException ex)
         {
@@ -54,14 +73,41 @@ public partial class MainWindow : Window
     private async Task LoadAssetsAsync()
     {
         var items = await _api.GetAsync("/api/assets");
-        AssetGrid.ItemsSource = items.EnumerateArray().Select(a => new AssetRow(
+        _allAssets = items.EnumerateArray().Select(a => new AssetRow(
             a.GetGuid("id"),
             a.Str("code"),
             a.Str("name"),
             BranchCode(a.GuidOrNull("currentBranchId")),
             Labels.AssetStatus(a.Str("status")),
-            a.TryGetProperty("cost", out var cost) ? cost.GetDecimal().ToString("N0", CultureInfo.InvariantCulture) : string.Empty))
+            Money(a, "cost"),
+            a.Str("category"),
+            _org.LocationPath(a.GuidOrNull("departmentId")),
+            a.Str("serialNumber"),
+            Labels.Date(a.DateOrNull("warrantyEnd")),
+            Labels.Date(a.DateOrNull("depreciationEnd")),
+            Money(a, "netBookValue"),
+            a.Str("accountingKind") == "Tool" ? "CCDC" : "TSCĐ",
+            a.TryGetProperty("quantity", out var q) && q.TryGetInt32(out var qty) ? qty : 1,
+            a.GetGuid("currentBranchId"),
+            a.GuidOrNull("departmentId")))
             .ToList();
+        ApplyAssetFilter();
+    }
+
+    private static string Money(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var v) && v.TryGetDecimal(out var d) ? d.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) : string.Empty;
+
+    private void ApplyAssetFilter()
+    {
+        var q = ScanBox.Text.Trim();
+        var rows = string.IsNullOrEmpty(q)
+            ? _allAssets
+            : _allAssets.Where(r => r.Code.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                    || r.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                    || r.Serial.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                    || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+        AssetGrid.ItemsSource = rows;
+        AssetSummary.Text = $"{rows.Count} / {_allAssets.Count} thiết bị";
     }
 
     private async Task LoadTransfersAsync()
@@ -137,9 +183,155 @@ public partial class MainWindow : Window
 
     private async void NewAsset_Click(object sender, RoutedEventArgs e)
     {
-        var window = new CreateAssetWindow(_api) { Owner = this };
+        if (_org.Branches.Count == 0)
+        {
+            ShowError("Chưa có chi nhánh nào trong phạm vi của bạn. Vào tab Đơn vị để thêm chi nhánh trước.");
+            return;
+        }
+        var window = new AssetEditWindow(_api, _org, _suppliers, _categories, null) { Owner = this };
         if (window.ShowDialog() == true)
+        {
             await LoadAssetsAsync();
+            if (window.CreatedCode is { } code && Confirm(this, $"Đã tạo thiết bị {code}. In tem mã vạch ngay?"))
+                LabelPrinter.Print(this, new[] { new LabelItem(code, window.CreatedName) }, CompanyLine);
+        }
+    }
+
+    private const string CompanyLine = "TÀI SẢN CÔNG TY - KHÔNG BÓC TEM";
+
+    private async void EditAsset_Click(object sender, RoutedEventArgs e) => await EditSelectedAsync();
+
+    private async void AssetGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_isAccountant) await EditSelectedAsync();
+    }
+
+    private async Task EditSelectedAsync()
+    {
+        if (AssetGrid.SelectedItem is not AssetRow row)
+        {
+            ShowError("Chọn một thiết bị.");
+            return;
+        }
+        try
+        {
+            var detail = await _api.GetAsync($"/api/assets/{row.Id}");
+            var window = new AssetEditWindow(_api, _org, _suppliers, _categories, detail) { Owner = this };
+            if (window.ShowDialog() == true)
+                await LoadAssetsAsync();
+        }
+        catch (ApiException ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private async void PlaceAsset_Click(object sender, RoutedEventArgs e)
+    {
+        var rows = AssetGrid.SelectedItems.OfType<AssetRow>().ToList();
+        if (rows.Count == 0)
+        {
+            ShowError("Chọn thiết bị cần gán tầng/phòng (giữ Ctrl để chọn nhiều).");
+            return;
+        }
+        if (rows.Select(r => r.BranchId).Distinct().Count() > 1)
+        {
+            ShowError("Các thiết bị đang chọn ở nhiều chi nhánh. Chỉ gán được trong cùng một chi nhánh.");
+            return;
+        }
+        var choice = LocationPicker.Pick(this, _org, rows[0].BranchId);
+        if (choice is null) return;
+        try
+        {
+            foreach (var r in rows)
+                await _api.PostAsync($"/api/assets/{r.Id}/location", new { departmentId = choice.Value });
+            await LoadAssetsAsync();
+        }
+        catch (ApiException ex)
+        {
+            ShowError(ex.Message);
+            await LoadAssetsAsync();
+        }
+    }
+
+    private void PrintLabels_Click(object sender, RoutedEventArgs e)
+    {
+        var rows = AssetGrid.SelectedItems.OfType<AssetRow>().ToList();
+        if (rows.Count == 0)
+        {
+            ShowError("Chọn thiết bị cần in tem (giữ Ctrl hoặc Shift để chọn nhiều, Ctrl+A chọn tất cả).");
+            return;
+        }
+        try
+        {
+            LabelPrinter.Print(this, rows.Select(r => new LabelItem(r.Code, r.Name)).ToList(), CompanyLine);
+        }
+        catch (Exception ex)
+        {
+            ShowError("Không in được tem: " + ex.Message);
+        }
+    }
+
+    private void ScanBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyAssetFilter();
+
+    // Súng mã vạch USB gõ mã rồi Enter: tìm đúng mã/serial, chọn dòng và cuộn tới.
+    private async void ScanBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter) return;
+        var code = ScanBox.Text.Trim();
+        if (code.Length == 0) return;
+        try
+        {
+            var found = await _api.GetAsync($"/api/assets/by-code/{Uri.EscapeDataString(code)}");
+            ScanBox.Text = string.Empty;
+            var id = found.GetGuid("id");
+            var row = _allAssets.FirstOrDefault(r => r.Id == id);
+            if (row is not null)
+            {
+                AssetGrid.SelectedItem = row;
+                AssetGrid.ScrollIntoView(row);
+            }
+        }
+        catch (ApiException ex)
+        {
+            ShowError(ex.Message);
+        }
+        finally
+        {
+            ScanBox.SelectAll();
+        }
+    }
+
+    // Quét mã ở tab Điều chuyển: phiếu nháp thì thêm thiết bị; phiếu đang nhận thì xác nhận đã nhận.
+    private async void TransferScanBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.Enter) return;
+        var code = TransferScanBox.Text.Trim();
+        TransferScanBox.Text = string.Empty;
+        if (code.Length == 0) return;
+        if (TransferGrid.SelectedItem is not TransferRow transfer)
+        {
+            ShowError("Chọn phiếu điều chuyển trước khi quét.");
+            return;
+        }
+        try
+        {
+            var asset = await _api.GetAsync($"/api/assets/by-code/{Uri.EscapeDataString(code)}");
+            var detail = await _api.GetAsync($"/api/transfers/{transfer.Id}");
+            var status = detail.Str("status");
+            if (status == "Draft")
+                await _api.PostAsync($"/api/transfers/{transfer.Id}/assets", new { assetId = asset.GetGuid("id") });
+            else if (status == "AwaitingReceipt")
+                await _api.PostAsync($"/api/transfers/{transfer.Id}/receive", new { assetId = asset.GetGuid("id") });
+            else
+                throw new ApiException($"Phiếu đang ở trạng thái {Labels.TransferStatus(status)}: chỉ quét được khi lập phiếu (nháp) hoặc khi nhận.");
+            await LoadLinesAsync(transfer.Id);
+            await LoadAssetsAsync();
+        }
+        catch (ApiException ex)
+        {
+            ShowError(ex.Message);
+        }
     }
 
     private async void NewTransfer_Click(object sender, RoutedEventArgs e)

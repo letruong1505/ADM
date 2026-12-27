@@ -26,11 +26,15 @@ public partial class ChangePasswordWindow : Window
         SaveButton.IsEnabled = false;
         try
         {
-            await _api.PostAsync("/api/auth/change-password", new
+            var result = await _api.PostAsync("/api/auth/change-password", new
             {
                 currentPassword = _currentPassword,
                 newPassword = NewBox.Password
             });
+            // Tài khoản mặc định admin nhận mã khôi phục ở lần đổi mật khẩu đầu tiên: hiện một lần.
+            if (result.ValueKind == JsonValueKind.Object &&
+                result.TryGetProperty("recoveryKey", out var key) && key.ValueKind == JsonValueKind.String)
+                new RecoveryKeyWindow(key.GetString()!) { Owner = this }.ShowDialog();
             DialogResult = true;
         }
         catch (ApiException ex)

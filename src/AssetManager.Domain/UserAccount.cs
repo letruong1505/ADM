@@ -28,6 +28,7 @@ public enum UserRole
 public sealed class UserAccount
 {
     private string _branchIdsCsv = string.Empty;
+    private string _provinceIdsCsv = string.Empty;
 
     private UserAccount()
     {
@@ -72,19 +73,33 @@ public sealed class UserAccount
         ? Array.Empty<Guid>()
         : _branchIdsCsv.Split(',').Select(Guid.Parse).ToList();
 
+    /// <summary>Các tỉnh được giao: thấy mọi chi nhánh thuộc tỉnh đó, kể cả chi nhánh tạo sau.</summary>
+    public IReadOnlyList<Guid> ProvinceIds => _provinceIdsCsv.Length == 0
+        ? Array.Empty<Guid>()
+        : _provinceIdsCsv.Split(',').Select(Guid.Parse).ToList();
+
+    /// <summary>Kiểm tra theo danh sách chi nhánh được giao trực tiếp (không tính tỉnh).</summary>
     public bool CanAccessBranch(Guid branchId) => AllBranches || BranchIds.Contains(branchId);
 
     /// <summary>Gán vai trò và phạm vi chi nhánh. Giám đốc luôn có phạm vi toàn bộ.</summary>
-    public void GrantAccess(UserRole role, bool allBranches, IReadOnlyCollection<Guid> branchIds)
+    public void GrantAccess(UserRole role, bool allBranches, IReadOnlyCollection<Guid> branchIds) =>
+        GrantAccess(role, allBranches, branchIds, Array.Empty<Guid>());
+
+    /// <summary>Gán vai trò và phạm vi theo tỉnh và/hoặc chi nhánh. Giám đốc luôn có phạm vi toàn bộ.</summary>
+    public void GrantAccess(UserRole role, bool allBranches, IReadOnlyCollection<Guid> branchIds, IReadOnlyCollection<Guid> provinceIds)
     {
         var all = role == UserRole.Director || allBranches;
-        if (!all && branchIds.Count == 0)
-            throw new DomainRuleException("Phải chọn ít nhất một chi nhánh hoặc cấp quyền toàn bộ chi nhánh.");
+        if (!all && branchIds.Count == 0 && provinceIds.Count == 0)
+            throw new DomainRuleException("Phải chọn ít nhất một tỉnh, một chi nhánh, hoặc cấp quyền toàn bộ.");
 
         Role = role;
         AllBranches = all;
         _branchIdsCsv = all ? string.Empty : string.Join(",", branchIds.Distinct());
+        _provinceIdsCsv = all ? string.Empty : string.Join(",", provinceIds.Distinct());
     }
+
+    /// <summary>Cấp mã khôi phục lần đầu (tài khoản mặc định chưa có mã).</summary>
+    public void SetRecoveryKey(string recoveryKeyHash) => RecoveryKeyHash = recoveryKeyHash;
 
     /// <summary>Đặt mật khẩu tạm thời: người dùng phải đổi ngay ở lần đăng nhập kế tiếp.</summary>
     public void SetTemporaryPassword(string passwordHash)

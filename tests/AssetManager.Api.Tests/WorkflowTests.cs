@@ -49,7 +49,7 @@ public sealed class WorkflowTests
 
         var changed = await Send(client, HttpMethod.Post, "/api/auth/change-password", hnAcc.Token,
             new { currentPassword = TempPassword, newPassword = NewPassword });
-        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Send(client, HttpMethod.Get, "/api/assets", hnAcc.Token)).StatusCode);
 
         var dnAcc = await LoginAsync(client, "ketoan.dn", TempPassword);
@@ -57,8 +57,9 @@ public sealed class WorkflowTests
             new { currentPassword = TempPassword, newPassword = NewPassword });
         dnAcc = await LoginAsync(client, "ketoan.dn", NewPassword);
 
-        // 4. Kế toán quản lý tài khoản; kế toán theo chi nhánh vẫn có quyền này.
-        Assert.Equal(HttpStatusCode.OK, (await Send(client, HttpMethod.Get, "/api/admin/users", hnAcc.Token)).StatusCode);
+        // 4. Chỉ kế toán trưởng (phạm vi toàn bộ) quản trị tài khoản; kế toán chi nhánh không tự cấp quyền được.
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(client, HttpMethod.Get, "/api/admin/users", hnAcc.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Send(client, HttpMethod.Get, "/api/admin/users", admin.Token)).StatusCode);
 
         // 5. Phạm vi chi nhánh: kế toán HN không thấy tài sản của DN.
         var dnAsset = await CreateAssetAsync(client, dnAcc.Token, "DN-TSCD-000001", "Máy in", dn);

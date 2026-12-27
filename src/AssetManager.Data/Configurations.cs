@@ -17,6 +17,51 @@ internal sealed class BranchConfiguration : IEntityTypeConfiguration<Branch>
         b.Property(x => x.Code).HasMaxLength(20).IsRequired();
         b.Property(x => x.Name).HasMaxLength(200).IsRequired();
         b.HasIndex(x => x.Code).IsUnique();
+        b.Property(x => x.ProvinceId);
+        b.Property(x => x.Address).HasMaxLength(500);
+        b.Property(x => x.ManagerName).HasMaxLength(200);
+        b.HasOne<Province>().WithMany().HasForeignKey(x => x.ProvinceId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class ProvinceConfiguration : IEntityTypeConfiguration<Province>
+{
+    public void Configure(EntityTypeBuilder<Province> b)
+    {
+        b.ToTable("Provinces");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Code).HasMaxLength(20).IsRequired();
+        b.HasIndex(x => x.Code).IsUnique();
+        b.Property(x => x.Name).HasMaxLength(200).IsRequired();
+    }
+}
+
+internal sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
+{
+    public void Configure(EntityTypeBuilder<Supplier> b)
+    {
+        b.ToTable("Suppliers");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Name).HasMaxLength(300).IsRequired();
+        b.Property(x => x.TaxCode).HasMaxLength(20);
+        b.Property(x => x.Address).HasMaxLength(500);
+        b.Property(x => x.ContactName).HasMaxLength(200);
+        b.Property(x => x.Phone).HasMaxLength(50);
+        b.Property(x => x.Zalo).HasMaxLength(50);
+        b.Property(x => x.Email).HasMaxLength(200);
+        b.Property(x => x.Note).HasMaxLength(1000);
+        b.Property(x => x.IsActive);
+    }
+}
+
+internal sealed class AppSettingConfiguration : IEntityTypeConfiguration<AppSetting>
+{
+    public void Configure(EntityTypeBuilder<AppSetting> b)
+    {
+        b.ToTable("Settings");
+        b.HasKey(x => x.Key);
+        b.Property(x => x.Key).HasMaxLength(100);
+        b.Property(x => x.Value).HasMaxLength(4000).IsRequired();
     }
 }
 
@@ -29,7 +74,11 @@ internal sealed class DepartmentConfiguration : IEntityTypeConfiguration<Departm
         b.Property(x => x.BranchId);
         b.Property(x => x.Name).HasMaxLength(200).IsRequired();
         b.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
-        b.HasIndex(x => new { x.BranchId, x.Name }).IsUnique();
+        b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.ParentId);
+        b.HasOne<Department>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+        // Cùng tên được phép ở hai tầng khác nhau (ví dụ "Kho" ở tầng 1 và tầng 2).
+        b.HasIndex(x => new { x.BranchId, x.ParentId, x.Name }).IsUnique();
     }
 }
 
@@ -51,6 +100,24 @@ internal sealed class AssetConfiguration : IEntityTypeConfiguration<Asset>
         b.Property(x => x.UsefulLifeMonths);
         b.Property(x => x.DepreciationStart);
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+
+        b.Property(x => x.Category).HasMaxLength(10);
+        b.Property(x => x.AccountingKind).HasConversion<string>().HasMaxLength(20).HasDefaultValue(AccountingKind.FixedAsset);
+        b.Property(x => x.Model).HasMaxLength(200);
+        b.Property(x => x.SerialNumber).HasMaxLength(100);
+        b.HasIndex(x => x.SerialNumber);
+        b.Property(x => x.Quantity).HasDefaultValue(1);
+        b.Property(x => x.SupplierId);
+        b.Property(x => x.WarrantySupplierId);
+        b.HasOne<Supplier>().WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Supplier>().WithMany().HasForeignKey(x => x.WarrantySupplierId).OnDelete(DeleteBehavior.Restrict);
+        b.Property(x => x.InvoiceNumber).HasMaxLength(50);
+        b.Property(x => x.PurchaseDate);
+        b.Property(x => x.WarrantyMonths);
+        b.Property(x => x.WarrantyStart);
+        b.Property(x => x.Note).HasMaxLength(1000);
+        b.Ignore(x => x.WarrantyEnd);
+        b.Ignore(x => x.DepreciationEnd);
 
         // Trạng thái trước khi khóa cho điều chuyển: cần lưu để mở khóa đúng sau khi nạp lại.
         b.Property<AssetStatus>("_statusBeforeLock")
@@ -130,6 +197,8 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         // Danh sách chi nhánh được lưu dạng chuỗi GUID ngăn cách bằng dấu phẩy.
         b.Ignore(x => x.BranchIds);
         b.Property<string>("_branchIdsCsv").HasColumnName("BranchIds").HasMaxLength(4000);
+        b.Ignore(x => x.ProvinceIds);
+        b.Property<string>("_provinceIdsCsv").HasColumnName("ProvinceIds").HasMaxLength(4000).HasDefaultValue(string.Empty);
     }
 }
 

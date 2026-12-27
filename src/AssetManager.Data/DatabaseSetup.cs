@@ -29,11 +29,35 @@ public static class DatabaseSetup
     public static async Task InitializeAsync(AppDbContext db, CancellationToken ct = default)
     {
         await db.Database.MigrateAsync(ct);
+        await SeedDefaultAdminAsync(db, ct);
 
         if (db.Database.IsSqlServer())
         {
             await db.Database.ExecuteSqlRawAsync(AuditBlockUpdate, ct);
             await db.Database.ExecuteSqlRawAsync(AuditBlockDelete, ct);
         }
+    }
+
+    /// <summary>Tên đăng nhập và mật khẩu của tài khoản mặc định khi cơ sở dữ liệu chưa có tài khoản nào.</summary>
+    public const string DefaultAdminUsername = "admin";
+    public const string DefaultAdminPassword = "Admin";
+
+    /// <summary>
+    /// Tạo tài khoản kế toán trưởng mặc định admin/Admin nếu chưa có tài khoản nào.
+    /// Tài khoản bị buộc đổi mật khẩu ở lần đăng nhập đầu; mã khôi phục được cấp khi đổi.
+    /// </summary>
+    public static async Task<bool> SeedDefaultAdminAsync(AppDbContext db, CancellationToken ct = default)
+    {
+        if (await db.Users.AnyAsync(ct))
+            return false;
+
+        var hash = AssetManager.Domain.Security.PasswordHasher.Hash(DefaultAdminPassword);
+        var admin = new AssetManager.Domain.UserAccount(
+            DefaultAdminUsername, "Kế toán trưởng", null, AssetManager.Domain.UserRole.Accountant, hash, string.Empty);
+        admin.GrantAccess(AssetManager.Domain.UserRole.Accountant, allBranches: true, Array.Empty<Guid>());
+        admin.SetTemporaryPassword(hash);
+        db.Users.Add(admin);
+        await db.SaveChangesAsync(ct);
+        return true;
     }
 }

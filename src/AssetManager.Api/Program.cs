@@ -28,6 +28,16 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<BranchScopeService>();
 
+// Bản quyền: cấu hình trong mục "License" của appsettings.json; kiểm thử tự động tắt kiểm tra.
+var licenseOptions = builder.Configuration.GetSection("License").Get<AssetManager.Api.Licensing.LicenseOptions>()
+    ?? new AssetManager.Api.Licensing.LicenseOptions();
+builder.Services.AddSingleton(licenseOptions);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AssetManager.Api.Licensing.LicenseService>();
+builder.Services.AddHttpClient("license", c => c.Timeout = TimeSpan.FromSeconds(15));
+if (!licenseOptions.Disabled && !builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<AssetManager.Api.Licensing.LicenseBackgroundService>();
+
 builder.Services
     .AddAuthentication(SessionAuthenticationHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, _ => { });
@@ -41,6 +51,7 @@ var app = builder.Build();
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<AssetManager.Api.Licensing.LicenseWriteGuardMiddleware>();
 
 app.MapSetupEndpoints();
 app.MapAuthEndpoints();
@@ -48,6 +59,10 @@ app.MapAdminEndpoints();
 app.MapAssetEndpoints();
 app.MapTransferEndpoints();
 app.MapNotificationEndpoints();
+app.MapOrgEndpoints();
+app.MapSupplierEndpoints();
+app.MapAlertEndpoints();
+AssetManager.Api.Licensing.LicenseEndpoints.MapLicenseEndpoints(app);
 
 if (!app.Environment.IsEnvironment("Testing"))
 {

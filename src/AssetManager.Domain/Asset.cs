@@ -63,6 +63,73 @@ public sealed class Asset
     public int UsefulLifeMonths { get; }
     public DateOnly DepreciationStart { get; }
 
+    // ---------- Thông tin chi tiết (Bar, KTV) ----------
+
+    /// <summary>Mã nhóm thiết bị, ví dụ AT (âm thanh). Là tiền tố của mã tự sinh.</summary>
+    public string? Category { get; private set; }
+    public AccountingKind AccountingKind { get; private set; } = AccountingKind.FixedAsset;
+    public string? Model { get; private set; }
+    public string? SerialNumber { get; private set; }
+
+    /// <summary>Số lượng khi quản lý theo lô (ly, khay...). Thiết bị đơn chiếc là 1.</summary>
+    public int Quantity { get; private set; } = 1;
+    public Guid? SupplierId { get; private set; }
+
+    /// <summary>Đơn vị bảo hành nếu khác nhà cung cấp (ví dụ trung tâm bảo hành của hãng).</summary>
+    public Guid? WarrantySupplierId { get; private set; }
+    public string? InvoiceNumber { get; private set; }
+    public DateOnly? PurchaseDate { get; private set; }
+    public int WarrantyMonths { get; private set; }
+    public DateOnly? WarrantyStart { get; private set; }
+    public string? Note { get; private set; }
+
+    /// <summary>Ngày hết bảo hành; null nếu không có bảo hành.</summary>
+    public DateOnly? WarrantyEnd =>
+        WarrantyMonths > 0 && (WarrantyStart ?? PurchaseDate) is { } start ? start.AddMonths(WarrantyMonths).AddDays(-1) : null;
+
+    /// <summary>Ngày cuối cùng còn trích khấu hao hoặc phân bổ.</summary>
+    public DateOnly DepreciationEnd =>
+        new DateOnly(DepreciationStart.Year, DepreciationStart.Month, 1).AddMonths(UsefulLifeMonths).AddDays(-1);
+
+    public void SetDetails(string? category, AccountingKind accountingKind, string? model, string? serialNumber,
+        int quantity, Guid? supplierId, Guid? warrantySupplierId, string? invoiceNumber, DateOnly? purchaseDate,
+        int warrantyMonths, DateOnly? warrantyStart, string? note)
+    {
+        if (quantity < 1)
+            throw new DomainRuleException("Số lượng phải từ 1 trở lên.");
+        if (warrantyMonths < 0)
+            throw new DomainRuleException("Số tháng bảo hành không được âm.");
+        if (accountingKind == AccountingKind.Tool && UsefulLifeMonths > 36)
+            throw new DomainRuleException("Công cụ dụng cụ chỉ phân bổ tối đa 36 tháng (3 năm).");
+
+        Category = string.IsNullOrWhiteSpace(category) ? null : category.Trim().ToUpperInvariant();
+        AccountingKind = accountingKind;
+        Model = Clean(model);
+        SerialNumber = Clean(serialNumber);
+        Quantity = quantity;
+        SupplierId = supplierId;
+        WarrantySupplierId = warrantySupplierId;
+        InvoiceNumber = Clean(invoiceNumber);
+        PurchaseDate = purchaseDate;
+        WarrantyMonths = warrantyMonths;
+        WarrantyStart = warrantyStart;
+        Note = Clean(note);
+    }
+
+    /// <summary>Đặt thiết bị vào một vị trí (tầng, phòng) trong chi nhánh đang giữ. Không dùng khi đang điều chuyển.</summary>
+    public void PlaceAt(Guid? departmentId)
+    {
+        if (ActiveTransferId is not null)
+            throw new DomainRuleException($"Tài sản {Code} đang nằm trong phiếu điều chuyển, không thể đổi vị trí.");
+        if (Status is AssetStatus.Disposed or AssetStatus.Sold)
+            throw new DomainRuleException($"Tài sản {Code} đã thanh lý hoặc nhượng bán.");
+        DepartmentId = departmentId;
+        if (departmentId is not null && Status == AssetStatus.InStock)
+            Status = AssetStatus.InUse;
+    }
+
+    private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
     // ---------- Trạng thái thường ----------
 
     /// <summary>Đổi trạng thái (sửa chữa, chờ thanh lý...). Không cho phép khi tài sản đang trong phiếu mở.</summary>

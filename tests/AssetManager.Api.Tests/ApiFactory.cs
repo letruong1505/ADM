@@ -15,11 +15,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _connectionString = $"Data Source=file:apitest{Guid.NewGuid():N}?mode=memory&cache=shared";
     private SqliteConnection? _keepAlive;
+    private readonly IDictionary<string, string?> _settings;
+
+    public ApiFactory(IDictionary<string, string?>? settings = null)
+    {
+        _settings = settings ?? new Dictionary<string, string?>();
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("AssetManager:SqliteConnection", _connectionString);
+        foreach (var (key, value) in _settings)
+            builder.UseSetting(key, value);
     }
 
     public async Task EnsureDatabaseAsync()

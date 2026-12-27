@@ -23,5 +23,20 @@ public sealed class Branch
 
     public Guid Id { get; }
     public string Code { get; }
-    public string Name { get; }
+    public string Name { get; private set; }
+
+    /// <summary>Tỉnh/Vùng chứa chi nhánh. Null với dữ liệu cũ trước khi có cấp tỉnh.</summary>
+    public Guid? ProvinceId { get; private set; }
+    public string? Address { get; private set; }
+    public string? ManagerName { get; private set; }
+
+    public void Update(string name, Guid? provinceId, string? address, string? managerName)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainRuleException("Tên chi nhánh không được để trống.");
+        Name = name.Trim();
+        ProvinceId = provinceId;
+        Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
+        ManagerName = string.IsNullOrWhiteSpace(managerName) ? null : managerName.Trim();
+    }
 }

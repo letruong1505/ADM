@@ -22,6 +22,7 @@ public sealed class SessionAuthenticationHandler(
 {
     public const string SchemeName = "Session";
     public const string MustChangeClaim = "must_change_password";
+    public const string AllBranchesClaim = "all_branches";
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -51,7 +52,8 @@ public sealed class SessionAuthenticationHandler(
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Username),
             new(ClaimTypes.Role, user.Role.ToString()),
-            new(MustChangeClaim, user.MustChangePassword ? "true" : "false")
+            new(MustChangeClaim, user.MustChangePassword ? "true" : "false"),
+            new(AllBranchesClaim, user.AllBranches ? "true" : "false")
         };
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, SchemeName));
         return AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName));

@@ -23,6 +23,9 @@ public sealed class AppDbContext : DbContext
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
     public DbSet<CustodyChange> CustodyChanges => Set<CustodyChange>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Province> Provinces => Set<Province>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<AppSetting> Settings => Set<AppSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,7 +59,7 @@ public sealed class AppDbContext : DbContext
 
         var entries = ChangeTracker.Entries()
             // Phiên đăng nhập được cập nhật ở mỗi yêu cầu, nên không ghi vào nhật ký để tránh nhiễu.
-            .Where(e => e.Entity is not AuditEntry && e.Entity is not UserSession && (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+            .Where(e => e.Entity is not AuditEntry && e.Entity is not UserSession && !(e.Entity is AppSetting { Key: "lic.lastSeen" }) && (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
             .ToList();
 
         foreach (var entry in entries)

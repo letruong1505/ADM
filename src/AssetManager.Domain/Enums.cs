@@ -39,3 +39,10 @@ public enum LineResult
     Received,
     Discrepancy
 }
+
+/// <summary>Loại kế toán: tài sản cố định (khấu hao) hay công cụ dụng cụ (phân bổ, tối đa 3 năm).</summary>
+public enum AccountingKind
+{
+    FixedAsset,
+    Tool
+}

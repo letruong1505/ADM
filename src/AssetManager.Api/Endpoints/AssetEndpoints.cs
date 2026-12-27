@@ -2,6 +2,7 @@ using AssetManager.Api.Auth;
 using AssetManager.Data.Repositories;
 using AssetManager.Data.Auditing;
 using AssetManager.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace AssetManager.Api.Endpoints;
 
@@ -31,8 +32,21 @@ public static class AssetEndpoints
             return Results.Ok(Views.AssetView(asset));
         }).RequireAuthorization(Policies.BranchRead);
 
+        // Tìm theo mã vạch vừa quét (mã tài sản) hoặc số serial.
+        app.MapGet("/api/assets/by-code/{code}", async (string code, BranchScopeService scope, AssetManager.Data.AppDbContext db) =>
+        {
+            var normalized = code.Trim().ToUpperInvariant();
+            var s = await scope.ScopeAsync();
+            var asset = await db.Assets.FirstOrDefaultAsync(a => a.Code == normalized)
+                        ?? await db.Assets.FirstOrDefaultAsync(a => a.SerialNumber == code.Trim());
+            if (asset is null || !Scope.Allows(s, asset.CurrentBranchId, asset.OwnerBranchId))
+                return Responses.Error(404, $"Không tìm thấy thiết bị có mã {code.Trim()} trong phạm vi được giao.");
+            return Results.Ok(Views.AssetView(asset));
+        }).RequireAuthorization(Policies.BranchRead);
+
         // Ghi tăng: chỉ kế toán, trong phạm vi chi nhánh được giao.
-        app.MapPost("/api/assets", async (CreateAssetRequest req, BranchScopeService scope, IBranchRepository branches, IAssetRepository assets, IUnitOfWork uow) =>
+        app.MapPost("/api/assets", async (CreateAssetRequest req, BranchScopeService scope, IBranchRepository branches, IAssetRepository assets,
+            AssetManager.Data.AppDbContext db, IUnitOfWork uow) =>
         {
             if (!Scope.Allows(await scope.ScopeAsync(), req.OwnerBranchId))
                 return Responses.Error(403, "Chi nhánh này nằm ngoài phạm vi được giao.");
@@ -40,15 +54,67 @@ public static class AssetEndpoints
             var branch = await branches.GetByIdAsync(req.OwnerBranchId);
             if (branch is null)
                 return Responses.Error(422, "Chi nhánh không tồn tại.");
+            if (req.DepartmentId is { } dep && !await branches.DepartmentBelongsToBranchAsync(dep, req.OwnerBranchId))
+                return Responses.Error(422, "Vị trí (tầng/phòng) không thuộc chi nhánh đã chọn.");
 
-            var code = req.Code.Trim().ToUpperInvariant();
-            if (!code.StartsWith(branch.Code + "-", StringComparison.Ordinal))
-                return Responses.Error(422, $"Mã tài sản phải có tiền tố mã chi nhánh, ví dụ {branch.Code}-TSCD-000001.");
+            var details = req.Details;
+            if (details is not null && Validation.CheckSuppliers(db, details) is { } bad)
+                return bad;
+
+            string code;
+            if (string.IsNullOrWhiteSpace(req.Code))
+            {
+                var category = AssetCodes.NormalizeCategory(details?.Category);
+                if (category is null)
+                    return Responses.Error(422, "Chọn nhóm thiết bị để phần mềm tự sinh mã, hoặc tự nhập mã.");
+                code = await AssetCodes.NextAsync(db, category, req.DepreciationStart.Year);
+            }
+            else
+            {
+                code = req.Code.Trim().ToUpperInvariant();
+                if (!AssetCodes.IsValidManual(code))
+                    return Responses.Error(422, "Mã chỉ gồm chữ không dấu, số và dấu gạch ngang, tối đa 40 ký tự (in được mã vạch Code128).");
+            }
             if (await assets.GetByCodeAsync(code) is not null)
                 return Responses.Error(409, "Mã tài sản đã tồn tại.");
 
             var asset = new Asset(code, req.Name, req.OwnerBranchId, req.Cost, req.UsefulLifeMonths, req.DepreciationStart);
+            if (details is not null)
+                asset.SetDetails(details.Category, details.AccountingKind, details.Model, details.SerialNumber, details.Quantity,
+                    details.SupplierId, details.WarrantySupplierId, details.InvoiceNumber, details.PurchaseDate,
+                    details.WarrantyMonths, details.WarrantyStart, details.Note);
+            if (req.DepartmentId is not null)
+                asset.PlaceAt(req.DepartmentId);
             assets.Add(asset);
+            await uow.SaveChangesAsync();
+            return Results.Ok(Views.AssetView(asset));
+        }).RequireAuthorization(Policies.AssetWrite);
+
+        // Sửa thông tin chi tiết: nhóm, loại kế toán, serial, nhà cung cấp, bảo hành.
+        app.MapPut("/api/assets/{id:guid}/details", async (Guid id, AssetDetails req, BranchScopeService scope, IAssetRepository assets,
+            AssetManager.Data.AppDbContext db, IUnitOfWork uow) =>
+        {
+            var asset = await assets.GetByIdAsync(id);
+            if (asset is null || !Scope.Allows(await scope.ScopeAsync(), asset.CurrentBranchId, asset.OwnerBranchId))
+                return Results.NotFound();
+            if (Validation.CheckSuppliers(db, req) is { } bad)
+                return bad;
+            asset.SetDetails(req.Category, req.AccountingKind, req.Model, req.SerialNumber, req.Quantity,
+                req.SupplierId, req.WarrantySupplierId, req.InvoiceNumber, req.PurchaseDate, req.WarrantyMonths, req.WarrantyStart, req.Note);
+            await uow.SaveChangesAsync();
+            return Results.Ok(Views.AssetView(asset));
+        }).RequireAuthorization(Policies.AssetWrite);
+
+        // Gán thiết bị vào tầng/phòng trong chi nhánh đang giữ (gán ban đầu, sắp xếp lại trong chi nhánh).
+        app.MapPost("/api/assets/{id:guid}/location", async (Guid id, PlaceAssetRequest req, BranchScopeService scope, IAssetRepository assets,
+            IBranchRepository branches, IUnitOfWork uow) =>
+        {
+            var asset = await assets.GetByIdAsync(id);
+            if (asset is null || !Scope.Allows(await scope.ScopeAsync(), asset.CurrentBranchId))
+                return Results.NotFound();
+            if (req.DepartmentId is { } dep && !await branches.DepartmentBelongsToBranchAsync(dep, asset.CurrentBranchId))
+                return Responses.Error(422, "Vị trí không thuộc chi nhánh đang giữ thiết bị. Muốn chuyển sang chi nhánh khác, lập phiếu điều chuyển.");
+            asset.PlaceAt(req.DepartmentId);
             await uow.SaveChangesAsync();
             return Results.Ok(Views.AssetView(asset));
         }).RequireAuthorization(Policies.AssetWrite);

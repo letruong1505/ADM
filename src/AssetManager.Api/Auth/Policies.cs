@@ -20,7 +20,9 @@ public static class Policies
     {
         options.AddPolicy(PasswordChangeAllowed, p => p.RequireAuthenticatedUser());
         // Kế toán quản lý toàn bộ phần mềm, nên quyền quản trị thuộc vai trò Kế toán.
-        options.AddPolicy(Admin, p => Operational(p, UserRole.Accountant));
+        // Quản trị (tài khoản, đơn vị, cài đặt, bản quyền): kế toán có phạm vi toàn bộ (kế toán trưởng).
+        options.AddPolicy(Admin, p => Operational(p, UserRole.Accountant)
+            .RequireClaim(SessionAuthenticationHandler.AllBranchesClaim, "true"));
         options.AddPolicy(AssetWrite, p => Operational(p, UserRole.Accountant));
         options.AddPolicy(BranchRead, p => Operational(p,
             UserRole.Accountant, UserRole.Director, UserRole.BranchManager, UserRole.InventoryCounter));

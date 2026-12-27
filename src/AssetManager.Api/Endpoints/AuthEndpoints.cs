@@ -71,8 +71,15 @@ public static class AuthEndpoints
                 return weak;
 
             user.ChangePassword(PasswordHasher.Hash(req.NewPassword));
+            // Tài khoản mặc định admin chưa có mã khôi phục: cấp ngay sau lần đổi mật khẩu đầu tiên, hiện một lần.
+            string? recoveryKey = null;
+            if (user.Role == UserRole.Accountant && string.IsNullOrEmpty(user.RecoveryKeyHash))
+            {
+                recoveryKey = RecoveryKey.Generate();
+                user.SetRecoveryKey(RecoveryKey.Hash(recoveryKey));
+            }
             await uow.SaveChangesAsync();
-            return Results.NoContent();
+            return Results.Ok(new { recoveryKey });
         }).RequireAuthorization(Policies.PasswordChangeAllowed);
 
         // Khôi phục tài khoản kế toán bằng mã khôi phục. Mã cũ mất hiệu lực, mã mới được cấp một lần.

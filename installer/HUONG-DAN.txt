@@ -1,25 +1,37 @@
-﻿HƯỚNG DẪN CÀI ĐẶT THỬ - PHẦN MỀM QUẢN LÝ TÀI SẢN
+﻿HƯỚNG DẪN CÀI ĐẶT - PHẦN MỀM QUẢN LÝ TÀI SẢN
 
 Yêu cầu:
-- Windows 10 (22H2) hoặc Windows 11, 64-bit.
-- Tài khoản có quyền quản trị (Administrator).
-- Khoảng 2 GB ổ trống. Máy cần kết nối Internet nếu có cập nhật Windows.
+- Windows 10 (22H2) hoặc Windows 11, 64-bit; tài khoản có quyền quản trị (Administrator).
+- Máy chủ: khoảng 2 GB ổ trống. Máy trạm: khoảng 300 MB.
 
-Các bước:
-1. Giải nén toàn bộ file zip vào một thư mục (ví dụ Desktop), không chạy trực tiếp từ trong file zip.
-2. Chuột phải vào CAI-DAT.bat, chọn "Run as administrator" (Chạy với quyền quản trị viên).
-3. Chờ đến khi thông báo "Cài đặt xong". SQL Server Express sẽ được cài tự động, không cần cấu hình gì.
-4. Mở lối tắt "Quan ly tai san" trên màn hình. Đăng nhập lần đầu bằng tài khoản mặc định:
-   - Tên đăng nhập: admin    Mật khẩu: Admin
-   - Phần mềm bắt đổi mật khẩu ngay (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt).
-   - Ghi lại mã khôi phục hiện ra sau khi đổi. Mã chỉ hiện một lần.
-5. Vào tab Đơn vị: Thêm chi nhánh (chọn tỉnh có sẵn hoặc bấm + để tạo tỉnh), thêm tầng, phòng.
-   Vào tab Tài sản: Thêm thiết bị, In tem mã vạch. Tab Tài khoản: cấp tài khoản cho kế toán khác theo tỉnh/chi nhánh.
-6. Bản quyền: dùng thử 15 ngày. Tab "Bản quyền và cài đặt" có mã máy chủ để gửi Nam Linh kích hoạt.
+1. Cài máy chủ (máy giữ dữ liệu, cài trước)
+   - Chạy AssetManager-Setup-x.y.z.exe, bấm "Có" khi Windows hỏi quyền quản trị.
+   - Đọc và chọn "Tôi đồng ý" điều khoản sử dụng, chọn kiểu "Máy chủ: cài đầy đủ".
+   - Chờ đến khi bộ cài báo xong. Lần đầu cài SQL Server Express mất khoảng 10-20 phút.
+   - Mở "Quản lý tài sản" trên màn hình. Ô Máy chủ để localhost, Cổng 5000.
+   - Đăng nhập lần đầu: tên admin, mật khẩu Admin. Phần mềm bắt đổi mật khẩu ngay
+     (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt) và hiện mã khôi phục một lần: ghi lại.
 
-Máy khác trong mạng LAN (chỉ cài client):
-- Copy thư mục Client từ C:\Program Files\AssetManager sang máy đó.
-- Sửa appsettings.json: ServerAddress thành http://IP_CUA_MAY_CHU:5000.
-- Mở cổng 5000 trên tường lửa của máy chủ nếu cần.
+2. Cài máy trạm (máy kế toán khác trong cùng mạng LAN)
+   - Chạy cùng bộ cài, chọn kiểu "Máy trạm: chỉ cài phần mềm".
+   - Mở phần mềm, nhập IP của máy chủ (ví dụ 192.168.1.10) và cổng 5000 ngay ở màn đăng nhập.
+     Xem IP máy chủ: trên máy chủ mở cmd, gõ ipconfig, lấy dòng IPv4 Address.
+   - Kết nối được thì phần mềm nhớ địa chỉ cho lần sau.
 
-Gỡ cài đặt: dừng dịch vụ "Quản lý tài sản - API" trong services.msc, xóa thư mục C:\Program Files\AssetManager.
+3. Bắt đầu dùng
+   - Tab Đơn vị: Thêm chi nhánh (chọn tỉnh có sẵn hoặc bấm + để tạo tỉnh), thêm tầng, phòng.
+   - Tab Tài sản: Thêm thiết bị, In tem mã vạch. Tab Tài khoản: cấp tài khoản cho kế toán khác theo tỉnh, chi nhánh.
+
+4. Bản quyền
+   - Dùng thử 15 ngày. Tab "Bản quyền và cài đặt" có mã máy chủ và nút "Mở trang mua bản quyền".
+   - Mua xong, máy chủ tự kích hoạt trong vòng 2 giờ, hoặc bấm "Kiểm tra bản quyền online".
+
+5. Cập nhật
+   - Phần mềm tự kiểm tra bản mới mỗi lần mở; hoặc bấm "Kiểm tra cập nhật" trong tab "Bản quyền và cài đặt".
+   - Cập nhật máy chủ trước, sau đó các máy trạm. Dữ liệu tài sản được giữ nguyên.
+
+6. Gỡ cài đặt
+   - Settings > Apps > Quản lý tài sản > Uninstall. Dữ liệu vẫn giữ trong SQL Server (database AssetManager).
+
+Nhật ký cài đặt phần máy chủ: C:\ProgramData\AssetManager\cai-dat.log
+Hỗ trợ: Zalo 0968.646.853, email hotro@namlinh.com.vn, 8:00 đến 18:00.

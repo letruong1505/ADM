@@ -555,6 +555,25 @@ public partial class MainWindow
         _licensePanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4), Children = { claim, enter, buy } });
         _licensePanel.Children.Add(UiKit.Hint("Máy chủ tự hỏi máy chủ bản quyền mỗi 2 giờ: khi Nam Linh cấp hoặc gia hạn bản quyền cho mã máy này, phần mềm tự kích hoạt, không cần gửi mã. Chỉ gửi số bản quyền, mã máy, phiên bản; không gửi dữ liệu tài sản."));
 
+        var update = UiKit.Button("Kiểm tra cập nhật");
+        update.HorizontalAlignment = HorizontalAlignment.Left;
+        update.Click += async (_, _) =>
+        {
+            update.IsEnabled = false;
+            try
+            {
+                if (await Updater.CheckManuallyAsync(this))
+                    Application.Current.Shutdown();
+            }
+            finally { update.IsEnabled = true; }
+        };
+        _licensePanel.Children.Add(new TextBlock { Text = "Phiên bản", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
+        _licensePanel.Children.Add(UiKit.Form(
+            ("Máy này", new TextBlock { Text = Updater.CurrentVersion }),
+            ("Máy chủ", new TextBlock { Text = string.IsNullOrEmpty(_serverVersion) ? "chưa rõ (bản cũ)" : _serverVersion })));
+        _licensePanel.Children.Add(update);
+        _licensePanel.Children.Add(UiKit.Hint("Phần mềm tự kiểm tra bản mới mỗi lần mở. Cập nhật máy chủ trước, sau đó các máy trạm. Dữ liệu tài sản được giữ nguyên khi cập nhật."));
+
         if (settings is null) return;
         var dep = new TextBox { Text = settings.DepMonths, Width = 100, HorizontalAlignment = HorizontalAlignment.Left };
         var war = new TextBox { Text = settings.WarrantyDays, Width = 100, HorizontalAlignment = HorizontalAlignment.Left };

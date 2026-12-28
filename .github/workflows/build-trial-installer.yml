@@ -1,5 +1,6 @@
 name: Build trial installer
 
+# Chạy tay: dựng bộ cài đầy đủ và bộ cập nhật để cài thử, chỉ lưu thành artifact, không phát hành.
 on:
   workflow_dispatch:
 
@@ -11,38 +12,40 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Publish API (một file exe)
-        run: >
-          dotnet publish src/AssetManager.Api/AssetManager.Api.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -o pkg/api
-      - name: Publish client (một file exe)
-        run: >
-          dotnet publish src/AssetManager.Client/AssetManager.Client.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -o pkg/client
-      - name: Tải SQL Server Express
+      - name: Dựng bộ cài (Inno Setup)
         shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path pkg | Out-Null
-          Invoke-WebRequest -Uri 'https://download.microsoft.com/download/3/8/d/38de7036-2433-4207-8eae-06e247e17b25/SQLEXPR_x64_ENU.exe' -OutFile 'pkg/SQLEXPR_x64_ENU.exe' -UseBasicParsing
-          $size = (Get-Item 'pkg/SQLEXPR_x64_ENU.exe').Length
-          Write-Host "Kích thước file SQL: $size byte"; if ($size -lt 100MB) { throw "File SQL tải về quá nhỏ: $size byte" }
-      - name: Ghép gói cài đặt
-        shell: pwsh
-        run: |
-          Copy-Item installer/install.ps1, installer/CAI-DAT.bat, installer/HUONG-DAN.txt pkg/
-          $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
-          $sfx = 'C:\Program Files\7-Zip\7z.sfx'
-          Push-Location pkg
-          & $sevenZip a -t7z ../payload.7z * -mx=5
-          Pop-Location
-          # Ghép: module SFX + cấu hình + payload = một file exe tự giải nén và chạy CAI-DAT.bat
-          cmd /c "copy /b `"$sfx`" + installer\sfx-config.txt + payload.7z Setup.exe"
-          Write-Host "Setup.exe: $((Get-Item Setup.exe).Length) byte"
+        run: ./installer/build.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: AssetManager-Setup
-          path: Setup.exe
+          path: out/*.exe
+      - name: Cài thử kiểu máy chủ (im lặng) và kiểm tra máy chủ chạy
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem out/AssetManager-Setup-*.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/LOG=setup-server.log' -Wait -PassThru
+          Write-Host "Mã thoát bộ cài: $($p.ExitCode)"
+          Get-Content C:\ProgramData\AssetManager\cai-dat.log -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { Get-Content setup-server.log -Tail 60; throw 'Cài kiểu máy chủ lỗi' }
+          $s = Invoke-RestMethod http://localhost:5000/api/setup/status
+          Write-Host "Máy chủ trả lời: initialized=$($s.initialized) version=$($s.version)"
+          if (-not (Test-Path 'C:\Program Files\AssetManager\Client\AssetManager.exe')) { throw 'Thiếu AssetManager.exe' }
+          if (-not (Test-Path "$env:PUBLIC\Desktop\Quản lý tài sản.lnk")) { throw 'Thiếu lối tắt trên màn hình' }
+      - name: Chạy thử bộ cập nhật trên máy đã cài
+        shell: pwsh
+        run: |
+          $upd = Get-ChildItem out/AssetManager-CapNhat-*.exe | Select-Object -First 1
+          $p = Start-Process $upd.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS','/LOG=update.log' -Wait -PassThru
+          Write-Host "Mã thoát bộ cập nhật: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content update.log -Tail 60; throw 'Bộ cập nhật lỗi' }
+          $s = Invoke-RestMethod http://localhost:5000/api/setup/status
+          Write-Host "Sau cập nhật máy chủ trả lời: version=$($s.version)"
+      - name: Nhật ký cài thử
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhat-ky-cai-thu
+          path: |
+            setup-server.log
+            update.log
+            C:\ProgramData\AssetManager\cai-dat.log

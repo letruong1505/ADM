@@ -1,0 +1,126 @@
+﻿ĐIỀU KHOẢN SỬ DỤNG PHẦN MỀM QUẢN LÝ TÀI SẢN
+Phiên bản điều khoản 1.0, áp dụng cho Quản lý tài sản 1.x
+
+1. CÁC BÊN VÀ PHẠM VI ÁP DỤNG
+
+Đây là thỏa thuận giữa Nhà cung cấp và Bên sử dụng về việc cài đặt và sử dụng phần mềm Quản lý tài sản (dùng cho chuỗi Bar, KTV, nhà hàng, khách sạn và doanh nghiệp nhiều chi nhánh).
+
+- Nhà cung cấp: Công ty TNHH Giải pháp & Ứng dụng công nghệ Nam Linh, mã số thuế 2902274556, địa chỉ: Xóm Liên Minh, xã Hùng Châu, tỉnh Nghệ An, điện thoại/Zalo: 0968.646.853, email: hotro@namlinh.com.vn.
+- Bên sử dụng: cá nhân, hộ kinh doanh hoặc doanh nghiệp cài đặt Phần mềm hoặc mua Bản quyền, có tên trên đơn hàng, hóa đơn hoặc hợp đồng.
+
+1.1. Bên sử dụng chấp nhận Điều khoản này khi chọn "Tôi đồng ý" trong bộ cài đặt, hoặc khi cài đặt và sử dụng Phần mềm.
+
+1.2. Nếu không đồng ý, Bên sử dụng không cài đặt Phần mềm. Trong 07 ngày kể từ ngày mua, Bên sử dụng được hoàn lại phí Bản quyền đã trả nếu báo cho Nhà cung cấp và gỡ Phần mềm khỏi máy.
+
+1.3. Nếu hai bên ký hợp đồng riêng, nội dung của hợp đồng đó được ưu tiên áp dụng khi khác với Điều khoản này.
+
+2. ĐỊNH NGHĨA
+
+- Phần mềm: chương trình Quản lý tài sản gồm phần máy chủ (dịch vụ AssetManagerApi), phần mềm trên máy kế toán (AssetManager.exe), các bản cập nhật và tài liệu hướng dẫn đi kèm.
+- Bản quyền: quyền sử dụng Phần mềm mà Nhà cung cấp cấp cho Bên sử dụng theo Điều khoản này.
+- Máy chủ: máy tính của Bên sử dụng chạy phần máy chủ và lưu Dữ liệu tài sản trong SQL Server.
+- Máy trạm: máy tính khác trong mạng nội bộ của Bên sử dụng, cài phần mềm kế toán và kết nối tới Máy chủ.
+- Chi nhánh: một cơ sở kinh doanh của Bên sử dụng được khai báo trong Phần mềm.
+- Dữ liệu tài sản: tài sản, thiết bị, mã vạch, nhà cung cấp, bảo hành, khấu hao, phiếu điều chuyển, tài khoản người dùng và các dữ liệu khác Bên sử dụng nhập vào Phần mềm.
+
+3. CẤP QUYỀN SỬ DỤNG VÀ DÙNG THỬ
+
+Mỗi Bản quyền dùng cho 01 Máy chủ, không giới hạn số Máy trạm và số tài khoản kế toán kết nối vào Máy chủ đó. Số Chi nhánh tối đa (nếu có) ghi trên Bản quyền.
+
+3.1. Nhà cung cấp cấp cho Bên sử dụng quyền sử dụng Phần mềm không độc quyền, không chuyển nhượng, để quản lý tài sản của chính Bên sử dụng.
+
+3.2. Phần mềm được dùng thử miễn phí 15 ngày kể từ lần chạy đầu tiên trên Máy chủ. Hết thời gian dùng thử hoặc hết hạn Bản quyền, Phần mềm chuyển sang chế độ chỉ xem: vẫn xem và tra cứu được Dữ liệu tài sản, không thêm hoặc sửa được.
+
+3.3. Thời hạn Bản quyền theo gói Bên sử dụng chọn khi mua: 1 năm, 2 năm hoặc vĩnh viễn. Gói 1 năm, 2 năm không tự gia hạn.
+
+3.4. Bên sử dụng được chuyển Phần mềm sang Máy chủ mới khi thay máy, với điều kiện ngừng dùng trên máy cũ và báo Nhà cung cấp để cấp lại mã kích hoạt theo mã máy mới.
+
+3.5. Hệ thống tách riêng (Máy chủ thứ hai, dữ liệu riêng) cần mua thêm Bản quyền.
+
+4. NHỮNG VIỆC KHÔNG ĐƯỢC LÀM
+
+Bên sử dụng không được:
+
+1. Bán lại, cho thuê, cho mượn Phần mềm hoặc dùng một Bản quyền cho nhiều Máy chủ.
+2. Dịch ngược, tháo rời, sửa đổi Phần mềm, trừ phạm vi pháp luật cho phép.
+3. Gỡ bỏ hoặc sửa các thông báo bản quyền, nhãn hiệu và giấy phép trong Phần mềm.
+4. Tìm cách vượt qua cơ chế quản lý Bản quyền hoặc phân quyền tài khoản của Phần mềm.
+5. Dùng Phần mềm cho mục đích vi phạm pháp luật.
+
+Vi phạm mục này là căn cứ để Nhà cung cấp chấm dứt Bản quyền theo mục 10.2.
+
+5. PHÍ, THANH TOÁN VÀ THUẾ
+
+5.1. Phí Bản quyền theo Phụ lục hoặc báo giá, thanh toán trước khi kích hoạt. Bên sử dụng thanh toán bằng chuyển khoản vào tài khoản ngân hàng đứng tên Công ty TNHH Giải pháp & Ứng dụng Công nghệ Nam Linh tại Ngân hàng TMCP Quân đội (MB). Nhà cung cấp không nhận tiền vào tài khoản cá nhân và xuất hóa đơn điện tử sau khi nhận đủ tiền.
+
+5.2. Sản phẩm phần mềm và dịch vụ phần mềm thuộc đối tượng không chịu thuế giá trị gia tăng theo khoản 21 Điều 5 Luật Thuế giá trị gia tăng số 48/2024/QH15.
+
+5.3. Thiết bị bán kèm (máy in tem mã vạch, máy quét mã vạch, máy tính) nếu có, chịu thuế GTGT theo quy định và ghi thành dòng riêng trên hóa đơn.
+
+5.4. Mã giảm giá (voucher, mã đối tác) chỉ áp dụng theo điều kiện Nhà cung cấp công bố, không quy đổi thành tiền. Phí đã trả không được hoàn lại, trừ trường hợp nêu tại mục 1.2 và mục 6.4.
+
+6. CẬP NHẬT, HỖ TRỢ VÀ BẢO HÀNH
+
+6.1. Trong thời hạn Bản quyền, Bên sử dụng được cập nhật Phần mềm miễn phí và được hỗ trợ qua điện thoại, Zalo từ 8:00 đến 18:00. Yêu cầu ngoài giờ được xử lý trong ngày làm việc kế tiếp.
+
+6.2. Phần mềm tự kiểm tra bản mới khi mở. Bên sử dụng quyết định có cập nhật hay không; khi cập nhật, Windows hỏi quyền quản trị và Dữ liệu tài sản được giữ nguyên. Nên cập nhật Máy chủ trước, sau đó các Máy trạm.
+
+6.3. Nhà cung cấp chỉ điều khiển máy từ xa (UltraViewer, TeamViewer hoặc tương tự) khi Bên sử dụng đồng ý và tự cấp mã truy cập cho từng lần.
+
+6.4. Trong 30 ngày kể từ ngày kích hoạt, Nhà cung cấp cam kết các chức năng chính hoạt động như mô tả trong tài liệu hướng dẫn. Lỗi lặp lại được sẽ được sửa trong 05 ngày làm việc. Nếu không sửa được, Nhà cung cấp hoàn lại phí Bản quyền và Bản quyền chấm dứt.
+
+6.5. Không thuộc phạm vi bảo hành: Máy chủ dùng hệ điều hành cũ hơn Windows 10 hoặc phần cứng, ổ cứng, mạng bị hỏng; máy nhiễm virus hoặc bị phần mềm khác can thiệp; database bị sửa bằng tay; sử dụng trái với tài liệu hướng dẫn hoặc Điều khoản này.
+
+6.6. Ngoài cam kết tại mục 6.4, Phần mềm được cung cấp theo hiện trạng. Nhà cung cấp không cam kết Phần mềm không bao giờ lỗi hoặc không bao giờ gián đoạn.
+
+7. DỮ LIỆU TÀI SẢN VÀ DỮ LIỆU CÁ NHÂN
+
+Dữ liệu tài sản nằm trên Máy chủ của Bên sử dụng và thuộc về Bên sử dụng; Phần mềm không gửi dữ liệu này về Nhà cung cấp.
+
+7.1. Bên sử dụng là bên kiểm soát dữ liệu cá nhân của nhân viên và người liên hệ mà mình nhập vào Phần mềm, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15. Bên sử dụng tự giữ bí mật mật khẩu, mã khôi phục và máy tính của mình.
+
+7.2. Bên sử dụng tự sao lưu database AssetManager trong SQL Server ra thiết bị khác ít nhất mỗi tuần. Nhà cung cấp không chịu trách nhiệm khi Máy chủ hỏng hoặc bị mất mà không có bản sao lưu nằm ngoài Máy chủ.
+
+7.3. Phần mềm được thiết kế để dùng trong mạng nội bộ. Bên sử dụng không mở cổng máy chủ (mặc định 5000) ra internet công cộng nếu không có hướng dẫn bảo mật của Nhà cung cấp.
+
+7.4. Khi hỗ trợ, Nhà cung cấp chỉ xem Dữ liệu tài sản khi Bên sử dụng đồng ý và trong phạm vi cần để xử lý việc được yêu cầu; không sao chép ra khỏi Máy chủ nếu Bên sử dụng chưa đồng ý bằng văn bản hoặc tin nhắn; không mua bán hay chia sẻ Dữ liệu tài sản cho bên thứ ba.
+
+7.5. Thông tin quản lý bản quyền: khi có internet, Máy chủ định kỳ (khoảng 2 giờ một lần) gửi về máy chủ bản quyền của Nhà cung cấp số bản quyền, mã máy, phiên bản Phần mềm và tên khách hàng ghi trên Bản quyền. Khi mở, Phần mềm tải tệp thông tin bản mới từ máy chủ cập nhật của Nhà cung cấp. Nhà cung cấp chỉ dùng các thông tin này để quản lý bản quyền, hỗ trợ, thông báo cập nhật và thu hồi bản quyền khi có căn cứ (ví dụ hoàn tiền, vi phạm mục 4).
+
+8. PHẦN MỀM CỦA BÊN THỨ BA
+
+8.1. Khi cài kiểu Máy chủ, bộ cài cài Microsoft SQL Server Express. Bằng việc cài đặt, Bên sử dụng đồng ý với điều khoản cấp phép phần mềm của Microsoft cho SQL Server Express do Microsoft công bố. SQL Server Express là phần mềm miễn phí của Microsoft, giới hạn dung lượng mỗi database theo quy định của Microsoft.
+
+8.2. Phần mềm có dùng các thành phần theo giấy phép riêng: .NET và Entity Framework Core (Microsoft, giấy phép MIT), Bouncy Castle (giấy phép MIT), Inno Setup (bộ cài, giấy phép Inno Setup). Điều khoản này không hạn chế quyền mà các giấy phép đó trao cho người dùng.
+
+9. SỞ HỮU TRÍ TUỆ VÀ GIỚI HẠN TRÁCH NHIỆM
+
+9.1. Phần mềm thuộc quyền sở hữu của Nhà cung cấp. Việc mua Bản quyền không chuyển giao quyền sở hữu mã chương trình, giao diện, tên gọi và tài liệu.
+
+9.2. Tổng trách nhiệm bồi thường của Nhà cung cấp không vượt quá tổng phí Bên sử dụng đã trả trong 12 tháng trước sự việc gây thiệt hại. Trong phạm vi pháp luật cho phép, Nhà cung cấp không chịu trách nhiệm về thiệt hại gián tiếp như mất lợi nhuận, gián đoạn kinh doanh. Giới hạn này không áp dụng khi thiệt hại do lỗi cố ý của Nhà cung cấp hoặc khi pháp luật không cho phép giới hạn.
+
+9.3. Phần mềm là công cụ hỗ trợ quản lý. Số liệu khấu hao, phân bổ và cảnh báo dùng để tham khảo; Bên sử dụng tự đối chiếu với sổ sách kế toán và quy định hiện hành trước khi dùng để kê khai hoặc ra quyết định.
+
+9.4. Không bên nào chịu trách nhiệm khi chậm hoặc không thực hiện được nghĩa vụ do sự kiện bất khả kháng: thiên tai, hỏa hoạn, dịch bệnh, mất điện hoặc sự cố mạng diện rộng, quyết định của cơ quan nhà nước.
+
+10. CHẤM DỨT, LUẬT ÁP DỤNG VÀ HIỆU LỰC
+
+10.1. Bên sử dụng có thể ngừng dùng Phần mềm bất cứ lúc nào. Gỡ Phần mềm không xóa Dữ liệu tài sản trong SQL Server.
+
+10.2. Nhà cung cấp được chấm dứt Bản quyền khi Bên sử dụng vi phạm mục 4 và không khắc phục trong 15 ngày kể từ khi nhận thông báo bằng văn bản hoặc tin nhắn.
+
+10.3. Tranh chấp trước hết được hai bên thương lượng trong 30 ngày. Thương lượng không thành thì một bên có quyền đưa ra Tòa án nhân dân có thẩm quyền nơi Nhà cung cấp đặt trụ sở, trừ khi pháp luật về bảo vệ quyền lợi người tiêu dùng quy định khác.
+
+10.4. Nhà cung cấp có thể sửa Điều khoản này khi phát hành phiên bản mới và thông báo trước ít nhất 15 ngày qua Zalo, email hoặc ngay trong Phần mềm. Một điều khoản bị vô hiệu không làm ảnh hưởng tới các điều khoản còn lại. Điều khoản này theo pháp luật Việt Nam.
+
+PHỤ LỤC: GÓI BẢN QUYỀN VÀ LIÊN HỆ
+
+- Bản quyền Quản lý tài sản: 01 Máy chủ, không giới hạn Máy trạm và tài khoản kế toán, gồm cập nhật và hỗ trợ trong thời hạn Bản quyền. Giá: 1 năm 1.500.000 VNĐ; 2 năm 2.700.000 VNĐ; vĩnh viễn 5.500.000 VNĐ (mua một lần). Không chịu thuế GTGT. Mua tại namlinh.com.vn hoặc nút "Mở trang mua bản quyền" trong Phần mềm.
+- Gia hạn: gia hạn trước khi hết hạn được cộng dồn vào thời hạn còn lại, theo giá gói 1 năm hoặc 2 năm.
+- Cài đặt, in tem và thiết bị (máy in tem, máy quét mã vạch): theo báo giá.
+
+Liên hệ hỗ trợ
+- Điện thoại / Zalo: 0968.646.853
+- Email: hotro@namlinh.com.vn
+- Giờ hỗ trợ: 8:00 đến 18:00
+- Địa chỉ: Xóm Liên Minh, xã Hùng Châu, tỉnh Nghệ An

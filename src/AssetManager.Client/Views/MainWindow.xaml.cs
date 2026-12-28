@@ -13,10 +13,13 @@ public partial class MainWindow : Window
     private List<Item<string>> _categories = new();
     private List<AssetRow> _allAssets = new();
 
-    public MainWindow(ApiClient api, JsonElement user)
+    private readonly string _serverVersion;
+
+    public MainWindow(ApiClient api, JsonElement user, string serverVersion = "")
     {
         InitializeComponent();
         _api = api;
+        _serverVersion = serverVersion;
 
         var role = user.Str("role");
         _isAccountant = role == "Accountant";

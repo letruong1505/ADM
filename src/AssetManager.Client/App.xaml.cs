@@ -1,4 +1,3 @@
-using System.IO;
 using AssetManager.Client.Services;
 using AssetManager.Client.Views;
 
@@ -11,32 +10,26 @@ public partial class App : Application
         base.OnStartup(e);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        var api = new ApiClient(ReadServerAddress());
-        try
+        // Mọi cửa sổ dùng chung biểu tượng phần mềm trên thanh tiêu đề và thanh tác vụ.
+        var icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/app-icon.png"));
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) => { if (sender is Window w && w.Icon is null) w.Icon = icon; }));
+
+        // Có bản mới thì hỏi trước khi đăng nhập; không có mạng thì bỏ qua, không làm chậm việc mở phần mềm.
+        if (await Updater.CheckAtStartupAsync())
         {
-            var status = await api.GetAsync("/api/setup/status");
-            if (!status.GetProperty("initialized").GetBoolean())
-            {
-                var setup = new SetupWindow(api);
-                if (setup.ShowDialog() != true)
-                {
-                    Shutdown();
-                    return;
-                }
-            }
-        }
-        catch (ApiException ex)
-        {
-            MessageBox.Show(ex.Message, "Không kết nối được máy chủ", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
             return;
         }
 
         while (true)
         {
-            var login = new LoginWindow(api);
+            var login = new LoginWindow();
             if (login.ShowDialog() != true)
                 break;
+            var api = login.Api;
+
+            WarnIfServerOlder(login.ServerVersion);
 
             if (login.MustChangePassword)
             {
@@ -48,7 +41,7 @@ public partial class App : Application
                 }
             }
 
-            var main = new MainWindow(api, login.User);
+            var main = new MainWindow(api, login.User, login.ServerVersion);
             main.ShowDialog();
             api.Token = null;
             if (!main.LoggedOut)
@@ -58,17 +51,15 @@ public partial class App : Application
         Shutdown();
     }
 
-    /// <summary>Địa chỉ máy chủ LAN, ví dụ http://192.168.1.10:5000, đặt trong appsettings.json cạnh file exe.</summary>
-    private static string ReadServerAddress()
+    /// <summary>Máy trạm đã cập nhật mà máy chủ chưa: nhắc cập nhật trên máy chủ.</summary>
+    private static void WarnIfServerOlder(string serverVersion)
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-        if (File.Exists(path))
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
-            if (doc.RootElement.TryGetProperty("ServerAddress", out var value) &&
-                value.GetString() is { Length: > 0 } address)
-                return address;
-        }
-        return "http://localhost:5000";
+        var server = UpdateManifest.ParseVersion(serverVersion);
+        var mine = UpdateManifest.ParseVersion(Updater.CurrentVersion);
+        if (server is null || mine is null || server >= mine) return;
+        MessageBox.Show(
+            $"Máy chủ đang chạy bản {serverVersion}, máy này đã lên bản {Updater.CurrentVersion}.\n\n" +
+            "Hãy mở phần mềm trên máy chủ và cập nhật (Bản quyền và cài đặt → Kiểm tra cập nhật) để dùng đủ tính năng mới.",
+            "Máy chủ chưa cập nhật", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }

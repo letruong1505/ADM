@@ -19,6 +19,8 @@ jobs:
         run: dotnet test tests/AssetManager.Data.Tests/AssetManager.Data.Tests.csproj --configuration Release --logger "trx;LogFileName=data.trx"
       - name: Run API tests (HTTP)
         run: dotnet test tests/AssetManager.Api.Tests/AssetManager.Api.Tests.csproj --configuration Release --logger "trx;LogFileName=api.trx"
+      - name: Run client tests (kết nối, cập nhật)
+        run: dotnet test tests/AssetManager.Client.Tests/AssetManager.Client.Tests.csproj --configuration Release --logger "trx;LogFileName=client.trx"
       - name: Install dotnet-ef
         run: dotnet tool install --global dotnet-ef --version 8.0.11
       - name: Apply migrations to SQL Server LocalDB

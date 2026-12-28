@@ -11,7 +11,7 @@ public static class SetupEndpoints
     public static void MapSetupEndpoints(this WebApplication app)
     {
         app.MapGet("/api/setup/status", async (IUserRepository users) =>
-            Results.Ok(new { initialized = await users.AnyAsync() }));
+            Results.Ok(new { initialized = await users.AnyAsync(), version = Licensing.LicenseEndpoints.Version }));
 
         app.MapPost("/api/setup", async (SetupRequest req, IUserRepository users, IUnitOfWork uow) =>
         {

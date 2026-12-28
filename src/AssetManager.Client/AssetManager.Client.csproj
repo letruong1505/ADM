@@ -9,9 +9,15 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>AssetManager.Client</RootNamespace>
     <AssemblyName>AssetManager</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
     <Product>Quản lý tài sản</Product>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\app-icon.png" Link="app-icon.png" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Update="appsettings.json">

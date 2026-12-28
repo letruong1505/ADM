@@ -425,7 +425,7 @@ public partial class MainWindow
         };
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8), Children = { add, access, reset, lockBtn, unlock } };
         var root = new DockPanel { Margin = new Thickness(8) };
-        var hint = UiKit.Hint("Kế toán trưởng (phạm vi toàn bộ) cấp tài khoản cho kế toán khác theo tỉnh hoặc theo chi nhánh. Kế toán theo tỉnh thấy cả chi nhánh mở sau trong tỉnh đó.");
+        var hint = UiKit.Hint("Kế toán trưởng (phạm vi toàn bộ) cấp tài khoản cho kế toán khác theo tỉnh hoặc theo chi nhánh. Kế toán theo tỉnh thấy cả chi nhánh mở sau trong tỉnh đó. Thêm email cho từng tài khoản (chọn tài khoản, bấm Phân quyền) để người dùng tự lấy lại mật khẩu bằng mã OTP qua email.");
         DockPanel.SetDock(bar, Dock.Top);
         DockPanel.SetDock(hint, Dock.Top);
         root.Children.Add(bar);
@@ -465,6 +465,9 @@ public partial class MainWindow
             return new UserRow(u.GetGuid("id"), u.Str("username"), u.Str("fullName"), u.Str("email"), role, scope,
                 !active ? "Đã khóa" : must ? "Chờ đổi mật khẩu" : "Hoạt động", active, u.Clone());
         }).ToList();
+        // Kế toán trưởng vừa sửa email của chính mình: cập nhật để mục Email gửi mã OTP hiện đúng.
+        if ((_userGrid.ItemsSource as List<UserRow>)?.FirstOrDefault(r => r.Id == _myId) is { } mine)
+            _myEmail = mine.Email;
     }
 
     // ===================== Bản quyền và cài đặt =====================
@@ -504,6 +507,107 @@ public partial class MainWindow
             // Không có cài đặt: bỏ qua phần cài đặt.
         }
         RenderLicensePanel(settings);
+        if (_isAdmin) await AddEmailSectionAsync();
+    }
+
+    /// <summary>Nhắc kế toán trưởng một lần mỗi lần đăng nhập nếu chưa có email hoặc chưa cài hộp thư gửi mã OTP.</summary>
+    private async Task RemindEmailSetupAsync()
+    {
+        if (!_isAdmin) return;
+        try
+        {
+            var s = await _api.GetAsync("/api/admin/settings/email");
+            var configured = s.Str("host").Length > 0 && s.Str("fromAddress").Length > 0;
+            if (configured && _myEmail.Length > 0) return;
+            var missing = new List<string>();
+            if (_myEmail.Length == 0) missing.Add("- Thêm email cho tài khoản của bạn: tab Tài khoản, chọn tài khoản, bấm Phân quyền.");
+            if (!configured) missing.Add("- Cài hộp thư gửi mã: tab Bản quyền và cài đặt, mục Email gửi mã OTP.");
+            MessageBox.Show(this, "Để bạn và các kế toán tự lấy lại mật khẩu bằng mã OTP qua email khi quên, cần:\n\n" + string.Join("\n", missing),
+                "Khôi phục mật khẩu qua email", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (ApiException) { }
+    }
+
+    private async Task AddEmailSectionAsync()
+    {
+        JsonElement s;
+        try { s = await _api.GetAsync("/api/admin/settings/email"); }
+        catch (ApiException) { return; }
+
+        var host = new TextBox { Text = s.Str("host"), Width = 240, HorizontalAlignment = HorizontalAlignment.Left };
+        var port = new TextBox { Text = s.Str("port") is { Length: > 0 } p ? p : "587", Width = 80, HorizontalAlignment = HorizontalAlignment.Left };
+        var security = new ComboBox
+        {
+            Width = 240, HorizontalAlignment = HorizontalAlignment.Left,
+            ItemsSource = new[]
+            {
+                new Item<string>("auto", "Tự động"), new Item<string>("starttls", "STARTTLS (thường dùng cổng 587)"),
+                new Item<string>("ssl", "SSL (thường dùng cổng 465)"), new Item<string>("none", "Không mã hóa")
+            }
+        };
+        UiKit.SelectValue(security, s.Str("security") is { Length: > 0 } sec ? sec : "auto");
+        var user = new TextBox { Text = s.Str("username"), Width = 240, HorizontalAlignment = HorizontalAlignment.Left };
+        var password = new PasswordBox { Width = 240, HorizontalAlignment = HorizontalAlignment.Left };
+        var from = new TextBox { Text = s.Str("fromAddress"), Width = 240, HorizontalAlignment = HorizontalAlignment.Left };
+        var fromName = new TextBox { Text = s.Str("fromName") is { Length: > 0 } fn ? fn : "Quản lý tài sản", Width = 240, HorizontalAlignment = HorizontalAlignment.Left };
+        var passwordNote = s.TryGetProperty("passwordUnreadable", out var pu) && pu.ValueKind == JsonValueKind.True
+            ? "Mật khẩu đã lưu không đọc được (máy chủ cài lại?). Nhập lại rồi bấm Lưu."
+            : s.TryGetProperty("hasPassword", out var hp) && hp.ValueKind == JsonValueKind.True ? "Đã lưu. Để trống là giữ mật khẩu cũ." : "Chưa có.";
+
+        var gmail = UiKit.Button("Điền sẵn Gmail");
+        gmail.Click += (_, _) =>
+        {
+            host.Text = "smtp.gmail.com";
+            port.Text = "587";
+            UiKit.SelectValue(security, "starttls");
+            if (from.Text.Length == 0) from.Text = user.Text;
+        };
+        var save = UiKit.Button("Lưu cài đặt email");
+        save.Style = (Style)FindResource("AccentButton");
+        save.Click += async (_, _) =>
+        {
+            try
+            {
+                if (!int.TryParse(port.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var portNo))
+                    throw new ApiException("Cổng SMTP là số, thường là 587.");
+                await _api.PutAsync("/api/admin/settings/email", new
+                {
+                    host = host.Text.Trim(), port = portNo, security = (security.SelectedItem as Item<string>)?.Value ?? "auto",
+                    username = user.Text.Trim(), password = password.Password.Length > 0 ? password.Password : null,
+                    fromAddress = from.Text.Trim(), fromName = fromName.Text.Trim()
+                });
+                password.Clear();
+                MessageBox.Show(this, "Đã lưu cài đặt email. Bấm \"Gửi thử\" để kiểm tra.", "Email gửi mã OTP");
+            }
+            catch (ApiException ex) { ShowError(ex.Message); }
+        };
+        var test = UiKit.Button("Gửi thử tới email của tôi");
+        test.Click += async (_, _) =>
+        {
+            test.IsEnabled = false;
+            try
+            {
+                var r = await _api.PostAsync("/api/admin/settings/email/test", new { to = (string?)null });
+                MessageBox.Show(this, $"Đã gửi thư thử tới {r.Str("sentTo")}. Mở hộp thư để kiểm tra (xem cả thư mục Spam).", "Email gửi mã OTP");
+            }
+            catch (ApiException ex) { ShowError(ex.Message); }
+            finally { test.IsEnabled = true; }
+        };
+        foreach (var b in new[] { save, test, gmail }) b.Margin = new Thickness(0, 0, 8, 0);
+
+        _licensePanel.Children.Add(new TextBlock { Text = "Email gửi mã OTP (khôi phục mật khẩu)", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
+        _licensePanel.Children.Add(UiKit.Hint("Khi quên mật khẩu, người dùng bấm \"Quên mật khẩu?\" ở màn đăng nhập và nhận mã OTP 6 số qua email của tài khoản. " +
+            "Dùng Gmail: bật Xác minh 2 bước cho tài khoản Gmail, tạo Mật khẩu ứng dụng (16 ký tự) rồi dán vào ô mật khẩu. Mật khẩu được mã hóa trên máy chủ và không hiện lại."));
+        _licensePanel.Children.Add(UiKit.Form(
+            ("Máy chủ SMTP", host),
+            ("Cổng", port),
+            ("Bảo mật", security),
+            ("Tài khoản đăng nhập", user),
+            ("Mật khẩu ứng dụng", new StackPanel { Children = { password, new TextBlock { Text = passwordNote, Foreground = System.Windows.Media.Brushes.Gray } } }),
+            ("Email gửi đi", from),
+            ("Tên người gửi", fromName),
+            ("Email của bạn", new TextBlock { Text = _myEmail.Length > 0 ? _myEmail : "Chưa có: tab Tài khoản, chọn tài khoản của bạn, bấm Phân quyền để thêm.", TextWrapping = TextWrapping.Wrap })));
+        _licensePanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { save, test, gmail } });
     }
 
     private sealed record AlertSettingsView(string DepMonths, string WarrantyDays, string TransferDays, string Threshold);

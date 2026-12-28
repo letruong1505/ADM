@@ -98,6 +98,15 @@ public sealed class UserAccount
         _provinceIdsCsv = all ? string.Empty : string.Join(",", provinceIds.Distinct());
     }
 
+    /// <summary>Email nhận mã OTP đặt lại mật khẩu. Để trống là xóa email.</summary>
+    public void ChangeEmail(string? email)
+    {
+        var value = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
+        if (value is not null && (value.Length > 200 || !System.Text.RegularExpressions.Regex.IsMatch(value, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")))
+            throw new DomainRuleException("Email không đúng định dạng, ví dụ ketoan@congty.vn.");
+        Email = value;
+    }
+
     /// <summary>Cấp mã khôi phục lần đầu (tài khoản mặc định chưa có mã).</summary>
     public void SetRecoveryKey(string recoveryKeyHash) => RecoveryKeyHash = recoveryKeyHash;
 

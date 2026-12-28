@@ -59,7 +59,7 @@ public sealed class AppDbContext : DbContext
 
         var entries = ChangeTracker.Entries()
             // Phiên đăng nhập được cập nhật ở mỗi yêu cầu, nên không ghi vào nhật ký để tránh nhiễu.
-            .Where(e => e.Entity is not AuditEntry && e.Entity is not UserSession && !(e.Entity is AppSetting { Key: "lic.lastSeen" }) && (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
+            .Where(e => e.Entity is not AuditEntry && e.Entity is not UserSession && !(e.Entity is AppSetting setting && IsUnaudited(setting.Key)) && (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
             .ToList();
 
         foreach (var entry in entries)
@@ -83,4 +83,8 @@ public sealed class AppDbContext : DbContext
             AuditLog.Add(new AuditEntry(userId, action, entry.Metadata.ClrType.Name, entityId, changes, now));
         }
     }
+
+    /// <summary>Thiết lập không ghi nhật ký: lần hỏi bản quyền gần nhất, mã OTP (bản băm) và mật khẩu email (đã mã hóa).</summary>
+    private static bool IsUnaudited(string key) =>
+        key == "lic.lastSeen" || key == "smtp.password" || key.StartsWith("otp.", StringComparison.Ordinal);
 }

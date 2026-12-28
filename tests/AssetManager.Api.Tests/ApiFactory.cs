@@ -17,15 +17,22 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     private SqliteConnection? _keepAlive;
     private readonly IDictionary<string, string?> _settings;
 
-    public ApiFactory(IDictionary<string, string?>? settings = null)
+    private readonly Action<IServiceCollection>? _services;
+    private readonly string _keysPath = Path.Combine(Path.GetTempPath(), "adm-test-keys-" + Guid.NewGuid().ToString("N"));
+
+    public ApiFactory(IDictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null)
     {
         _settings = settings ?? new Dictionary<string, string?>();
+        _services = services;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("AssetManager:SqliteConnection", _connectionString);
+        builder.UseSetting("DataProtection:KeysPath", _keysPath);
+        if (_services is not null)
+            builder.ConfigureServices(_services);
         foreach (var (key, value) in _settings)
             builder.UseSetting(key, value);
     }

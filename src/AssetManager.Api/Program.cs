@@ -3,6 +3,7 @@ using AssetManager.Api.Endpoints;
 using AssetManager.Data;
 using AssetManager.Data.Auditing;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http.Json;
 using System.Text.Json.Serialization;
 
@@ -25,6 +26,15 @@ else
 }
 
 builder.Services.AddHttpContextAccessor();
+
+// Khóa mã hóa mật khẩu email (Data Protection) lưu trên máy chủ; trên Windows được bảo vệ thêm bằng DPAPI cấp máy.
+var keysPath = builder.Configuration["DataProtection:KeysPath"]
+    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "AssetManager", "keys");
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("AssetManager")
+    .PersistKeysToFileSystem(Directory.CreateDirectory(keysPath));
+if (OperatingSystem.IsWindows())
+    dataProtection.ProtectKeysWithDpapi(protectToLocalMachine: true);
+builder.Services.AddSingleton<AssetManager.Api.Email.IEmailSender, AssetManager.Api.Email.SmtpEmailSender>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddScoped<BranchScopeService>();
 
@@ -55,6 +65,7 @@ app.UseMiddleware<AssetManager.Api.Licensing.LicenseWriteGuardMiddleware>();
 
 app.MapSetupEndpoints();
 app.MapAuthEndpoints();
+app.MapOtpEndpoints();
 app.MapAdminEndpoints();
 app.MapAssetEndpoints();
 app.MapTransferEndpoints();

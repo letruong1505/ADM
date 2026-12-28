@@ -14,6 +14,8 @@ public partial class MainWindow : Window
     private List<AssetRow> _allAssets = new();
 
     private readonly string _serverVersion;
+    private string _myEmail;
+    private readonly Guid _myId;
 
     public MainWindow(ApiClient api, JsonElement user, string serverVersion = "")
     {
@@ -24,6 +26,8 @@ public partial class MainWindow : Window
         var role = user.Str("role");
         _isAccountant = role == "Accountant";
         _isAdmin = _isAccountant && user.TryGetProperty("allBranches", out var all) && all.ValueKind == JsonValueKind.True;
+        _myEmail = user.Str("email");
+        _myId = user.TryGetProperty("id", out var myId) && myId.TryGetGuid(out var g) ? g : Guid.Empty;
         UserText.Text = $"{user.Str("fullName")} · {(_isAdmin ? "Kế toán trưởng" : Labels.Role(role))}";
 
         // Chỉ kế toán được ghi; các vai trò khác chỉ xem. API vẫn kiểm tra lại độc lập.
@@ -42,6 +46,7 @@ public partial class MainWindow : Window
         {
             await ReloadAllAsync();
             await ShowAlertsOnStartAsync();
+            await RemindEmailSetupAsync();
         };
     }
 

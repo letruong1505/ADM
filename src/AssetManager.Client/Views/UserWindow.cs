@@ -18,7 +18,7 @@ internal static class UserWindow
         var dlg = UiKit.Dialog(owner, isNew ? "Thêm tài khoản" : $"Phân quyền: {existing!.Value.Str("username")}", 560);
         var fullName = new TextBox { Text = existing?.Str("fullName") ?? string.Empty, IsReadOnly = !isNew };
         var username = new TextBox { Text = existing?.Str("username") ?? string.Empty, IsReadOnly = !isNew };
-        var email = new TextBox { Text = existing?.Str("email") ?? string.Empty, IsReadOnly = !isNew };
+        var email = new TextBox { Text = existing?.Str("email") ?? string.Empty, ToolTip = "Email nhận mã OTP khi quên mật khẩu" };
         var password = new TextBox();
         var role = new ComboBox
         {
@@ -82,7 +82,10 @@ internal static class UserWindow
                 }
                 else
                 {
-                    await api.PutAsync($"/api/admin/users/{existing!.Value.GetGuid("id")}/access", new { role = roleValue, allBranches, branchIds, provinceIds });
+                    var id = existing!.Value.GetGuid("id");
+                    if (email.Text.Trim() != existing.Value.Str("email"))
+                        await api.PutAsync($"/api/admin/users/{id}/email", new { email = email.Text.Trim() });
+                    await api.PutAsync($"/api/admin/users/{id}/access", new { role = roleValue, allBranches, branchIds, provinceIds });
                 }
                 dlg.DialogResult = true;
             }
@@ -91,9 +94,9 @@ internal static class UserWindow
 
         var scopePanel = new StackPanel { Children = { all, byProvince, provinces, byBranch, branches } };
         var form = isNew
-            ? UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email", email),
+            ? UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email),
                 ("Mật khẩu tạm (≥ 12 ký tự, chữ hoa, thường, số, ký tự đặc biệt)", password), ("Vai trò", role), ("Phạm vi", scopePanel))
-            : UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Vai trò", role), ("Phạm vi", scopePanel));
+            : UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email), ("Vai trò", role), ("Phạm vi", scopePanel));
         dlg.Content = new StackPanel { Margin = new Thickness(20), Children = { form, error, UiKit.Buttons(ok, cancel) } };
         return dlg.ShowDialog() == true;
     }

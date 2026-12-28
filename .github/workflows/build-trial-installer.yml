@@ -23,7 +23,10 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem out/AssetManager-Setup-*.exe | Select-Object -First 1
-          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/LOG=setup-server.log' -Wait -PassThru
+          # Chỉ chờ bộ cài (không chờ phần mềm mà bộ cài mở lại sau khi xong), tối đa 40 phút.
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/LOG=setup-server.log' -PassThru
+          if (-not $p.WaitForExit(40 * 60 * 1000)) { Get-Content setup-server.log -Tail 60; throw 'Bộ cài chạy quá 40 phút' }
+          Get-Process AssetManager -ErrorAction SilentlyContinue | Stop-Process -Force
           Write-Host "Mã thoát bộ cài: $($p.ExitCode)"
           Get-Content C:\ProgramData\AssetManager\cai-dat.log -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { Get-Content setup-server.log -Tail 60; throw 'Cài kiểu máy chủ lỗi' }
@@ -35,7 +38,9 @@ jobs:
         shell: pwsh
         run: |
           $upd = Get-ChildItem out/AssetManager-CapNhat-*.exe | Select-Object -First 1
-          $p = Start-Process $upd.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS','/LOG=update.log' -Wait -PassThru
+          $p = Start-Process $upd.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS','/LOG=update.log' -PassThru
+          if (-not $p.WaitForExit(15 * 60 * 1000)) { Get-Content update.log -Tail 60; throw 'Bộ cập nhật chạy quá 15 phút' }
+          Get-Process AssetManager -ErrorAction SilentlyContinue | Stop-Process -Force
           Write-Host "Mã thoát bộ cập nhật: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { Get-Content update.log -Tail 60; throw 'Bộ cập nhật lỗi' }
           $s = Invoke-RestMethod http://localhost:5000/api/setup/status

@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Resource Include="..\..\assets\app-icon.png" Link="app-icon.png" />
+    <Resource Include="Fonts\*.ttf" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
   </ItemGroup>
 

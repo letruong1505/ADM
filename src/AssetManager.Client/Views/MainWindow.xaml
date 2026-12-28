@@ -10,7 +10,7 @@
                 <Button DockPanel.Dock="Right" Content="Làm mới" Click="Refresh_Click" Margin="8,0,0,0" Style="{StaticResource HeaderButton}"/>
                 <Image Source="pack://application:,,,/app-icon.png" Width="34" Height="34" Margin="0,0,10,0"/>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-                    <TextBlock Text="QUẢN LÝ TÀI SẢN" Foreground="White" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="Quản lý tài sản" Foreground="White" FontSize="18" FontWeight="Bold"/>
                     <TextBlock Text="Chuỗi Bar, KTV · nhiều chi nhánh" Foreground="#CFE2FF" FontSize="11"/>
                 </StackPanel>
                 <Border Background="#26FFFFFF" CornerRadius="14" Padding="12,4" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -49,7 +49,7 @@
                             <StackPanel><TextBlock Text="Đang chuyển hoặc sửa" Foreground="#FFF3D6"/><TextBlock x:Name="TileMoving" Text="0" Foreground="White" FontSize="22" FontWeight="Bold"/></StackPanel>
                         </Border>
                     </UniformGrid>
-                    <TextBlock DockPanel.Dock="Bottom" x:Name="AssetSummary" Margin="0,6,0,0" Foreground="Gray"/>
+                    <TextBlock DockPanel.Dock="Bottom" x:Name="AssetSummary" Margin="0,6,0,0" Foreground="{StaticResource MutedBrush}"/>
                     <DataGrid x:Name="AssetGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" MouseDoubleClick="AssetGrid_MouseDoubleClick">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Mã" Binding="{Binding Code}" Width="120"/>

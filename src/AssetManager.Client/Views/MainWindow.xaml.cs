@@ -111,6 +111,11 @@ public partial class MainWindow : Window
                                     || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
         AssetGrid.ItemsSource = rows;
         AssetSummary.Text = $"{rows.Count} / {_allAssets.Count} thiết bị";
+        TileTotal.Text = _allAssets.Count.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
+        TileInUse.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InUse")).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
+        TileStock.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InStock")).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
+        TileMoving.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InTransit") || a.Status == Labels.AssetStatus("Repair"))
+            .ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
     }
 
     private async Task LoadTransfersAsync()

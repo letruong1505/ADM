@@ -13,7 +13,13 @@ public partial class App : Application
         // Mọi cửa sổ dùng chung biểu tượng phần mềm trên thanh tiêu đề và thanh tác vụ.
         var icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/app-icon.png"));
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
-            new RoutedEventHandler((sender, _) => { if (sender is Window w && w.Icon is null) w.Icon = icon; }));
+            new RoutedEventHandler((sender, _) =>
+            {
+                if (sender is not Window w) return;
+                if (w.Icon is null) w.Icon = icon;
+                if (w.ReadLocalValue(Control.BackgroundProperty) == DependencyProperty.UnsetValue)
+                    w.Background = (System.Windows.Media.Brush)FindResource("PageBrush");
+            }));
 
         // Có bản mới thì hỏi trước khi đăng nhập; không có mạng thì bỏ qua, không làm chậm việc mở phần mềm.
         if (await Updater.CheckAtStartupAsync())

@@ -4,12 +4,23 @@
         Title="Quản lý tài sản - Bar, KTV" Width="1280" Height="760"
         WindowStartupLocation="CenterScreen">
     <DockPanel>
-        <DockPanel DockPanel.Dock="Top" Margin="8">
-            <Button x:Name="LogoutButton" DockPanel.Dock="Right" Content="Đăng xuất" Click="Logout_Click" Margin="8,0,0,0"/>
-            <Button Content="Làm mới" Click="Refresh_Click" Margin="0"/>
-            <TextBlock x:Name="UserText" VerticalAlignment="Center" Margin="12,0"/>
-            <TextBlock x:Name="LicenseText" VerticalAlignment="Center" Margin="12,0" Foreground="DarkGoldenrod"/>
-        </DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource HeaderBrush}" Padding="14,10">
+            <DockPanel>
+                <Button x:Name="LogoutButton" DockPanel.Dock="Right" Content="Đăng xuất" Click="Logout_Click" Margin="8,0,0,0" Style="{StaticResource HeaderButton}"/>
+                <Button DockPanel.Dock="Right" Content="Làm mới" Click="Refresh_Click" Margin="8,0,0,0" Style="{StaticResource HeaderButton}"/>
+                <Image Source="pack://application:,,,/app-icon.png" Width="34" Height="34" Margin="0,0,10,0"/>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                    <TextBlock Text="QUẢN LÝ TÀI SẢN" Foreground="White" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="Chuỗi Bar, KTV · nhiều chi nhánh" Foreground="#CFE2FF" FontSize="11"/>
+                </StackPanel>
+                <Border Background="#26FFFFFF" CornerRadius="14" Padding="12,4" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock x:Name="UserText" Foreground="White" FontWeight="SemiBold"/>
+                </Border>
+                <Border x:Name="LicenseBadge" Background="#FFC94A" CornerRadius="14" Padding="12,4" VerticalAlignment="Center" HorizontalAlignment="Left" Visibility="Collapsed">
+                    <TextBlock x:Name="LicenseText" Foreground="#5A3B00" FontWeight="SemiBold"/>
+                </Border>
+            </DockPanel>
+        </Border>
 
         <TabControl x:Name="Tabs">
             <TabItem Header="Tài sản">
@@ -18,12 +29,26 @@
                         <TextBlock Text="Quét mã / tìm:" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBox x:Name="ScanBox" Width="220" Margin="0,0,12,0" KeyDown="ScanBox_KeyDown" TextChanged="ScanBox_TextChanged"
                                  ToolTip="Đặt con trỏ vào đây rồi bắn súng mã vạch, hoặc gõ mã, tên, serial"/>
-                        <Button x:Name="NewAssetButton" Content="Thêm thiết bị" Click="NewAsset_Click"/>
+                        <Button x:Name="NewAssetButton" Content="+ Thêm thiết bị" Click="NewAsset_Click" Style="{StaticResource AccentButton}"/>
                         <Button x:Name="EditAssetButton" Content="Sửa chi tiết" Click="EditAsset_Click"/>
                         <Button x:Name="PlaceAssetButton" Content="Gán tầng/phòng" Click="PlaceAsset_Click"/>
-                        <Button x:Name="PrintLabelButton" Content="In tem mã vạch" Click="PrintLabels_Click"/>
+                        <Button x:Name="PrintLabelButton" Content="In tem mã vạch" Click="PrintLabels_Click" Style="{StaticResource GreenButton}"/>
                         <Button x:Name="AddToTransferButton" Content="Thêm vào phiếu đang chọn" Click="AddToTransfer_Click"/>
                     </StackPanel>
+                    <UniformGrid DockPanel.Dock="Top" Rows="1" Columns="4" Margin="0,0,0,10">
+                        <Border Background="#1F6FD1" CornerRadius="10" Padding="14,8" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="Tổng thiết bị" Foreground="#DCEBFF"/><TextBlock x:Name="TileTotal" Text="0" Foreground="White" FontSize="22" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                        <Border Background="#16A34A" CornerRadius="10" Padding="14,8" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="Đang dùng" Foreground="#DCF7E5"/><TextBlock x:Name="TileInUse" Text="0" Foreground="White" FontSize="22" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                        <Border Background="#0EA5A4" CornerRadius="10" Padding="14,8" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="Trong kho" Foreground="#D7F7F6"/><TextBlock x:Name="TileStock" Text="0" Foreground="White" FontSize="22" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                        <Border Background="#F59E0B" CornerRadius="10" Padding="14,8">
+                            <StackPanel><TextBlock Text="Đang chuyển hoặc sửa" Foreground="#FFF3D6"/><TextBlock x:Name="TileMoving" Text="0" Foreground="White" FontSize="22" FontWeight="Bold"/></StackPanel>
+                        </Border>
+                    </UniformGrid>
                     <TextBlock DockPanel.Dock="Bottom" x:Name="AssetSummary" Margin="0,6,0,0" Foreground="Gray"/>
                     <DataGrid x:Name="AssetGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Extended" MouseDoubleClick="AssetGrid_MouseDoubleClick">
                         <DataGrid.Columns>
@@ -35,7 +60,7 @@
                             <DataGridTextColumn Header="Chi nhánh" Binding="{Binding Branch}" Width="90"/>
                             <DataGridTextColumn Header="Tầng/phòng" Binding="{Binding Location}" Width="130"/>
                             <DataGridTextColumn Header="Serial" Binding="{Binding Serial}" Width="100"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="95"/>
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="110" ElementStyle="{StaticResource StatusText}"/>
                             <DataGridTextColumn Header="Nguyên giá" Binding="{Binding Cost}" Width="100"/>
                             <DataGridTextColumn Header="Còn lại" Binding="{Binding NetBookValue}" Width="100"/>
                             <DataGridTextColumn Header="Hết KH/PB" Binding="{Binding DepreciationEnd}" Width="85"/>
@@ -55,7 +80,7 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button x:Name="NewTransferButton" Content="Tạo phiếu" Click="NewTransfer_Click"/>
+                        <Button x:Name="NewTransferButton" Content="+ Tạo phiếu" Click="NewTransfer_Click" Style="{StaticResource AccentButton}"/>
                         <TextBlock Text="Quét mã thêm vào phiếu:" VerticalAlignment="Center" Margin="4,0,6,0"/>
                         <TextBox x:Name="TransferScanBox" Width="170" Margin="0,0,12,0" KeyDown="TransferScanBox_KeyDown"
                                  ToolTip="Chọn phiếu ở dưới, đặt con trỏ vào đây rồi bắn súng mã vạch: lúc lập phiếu thì thêm thiết bị, lúc nhận thì xác nhận đã nhận"/>
@@ -72,7 +97,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Số phiếu" Binding="{Binding Number}" Width="130"/>
                             <DataGridTextColumn Header="Loại" Binding="{Binding Kind}" Width="150"/>
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="130"/>
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="140" ElementStyle="{StaticResource StatusText}"/>
                             <DataGridTextColumn Header="Từ" Binding="{Binding From}" Width="80"/>
                             <DataGridTextColumn Header="Đến" Binding="{Binding To}" Width="80"/>
                             <DataGridTextColumn Header="Ngày hiệu lực" Binding="{Binding Effective}" Width="110"/>
@@ -91,7 +116,7 @@
                     <DataGrid x:Name="LineGrid" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Mã tài sản" Binding="{Binding Code}" Width="160"/>
-                            <DataGridTextColumn Header="Kết quả" Binding="{Binding Result}" Width="130"/>
+                            <DataGridTextColumn Header="Kết quả" Binding="{Binding Result}" Width="130" ElementStyle="{StaticResource StatusText}"/>
                             <DataGridTextColumn Header="Ghi chú" Binding="{Binding Note}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>

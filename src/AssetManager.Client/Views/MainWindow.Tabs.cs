@@ -27,6 +27,14 @@ public partial class MainWindow
     private static DataGridTextColumn Col(string header, string path, double width = 120) =>
         new() { Header = header, Binding = new System.Windows.Data.Binding(path), Width = new DataGridLength(width) };
 
+    /// <summary>Cột trạng thái tô màu theo giá trị (kiểu StatusText trong App.xaml).</summary>
+    private static DataGridTextColumn StatusCol(string header, string path, double width = 120)
+    {
+        var c = Col(header, path, width);
+        c.ElementStyle = (Style)Application.Current.FindResource("StatusText");
+        return c;
+    }
+
     private static DataGridTextColumn StarCol(string header, string path) =>
         new() { Header = header, Binding = new System.Windows.Data.Binding(path), Width = new DataGridLength(1, DataGridLengthUnitType.Star) };
 
@@ -54,7 +62,8 @@ public partial class MainWindow
 
     private TabItem BuildOrgTab()
     {
-        var addBranch = UiKit.Button("Thêm chi nhánh");
+        var addBranch = UiKit.Button("+ Thêm chi nhánh");
+        addBranch.Style = (Style)FindResource("AccentButton");
         var editBranch = UiKit.Button("Sửa chi nhánh");
         var addFloor = UiKit.Button("Thêm tầng/khu");
         var addRoom = UiKit.Button("Thêm phòng/quầy/kho");
@@ -105,7 +114,7 @@ public partial class MainWindow
         _orgAssets.Columns.Add(StarCol("Tên", "Name"));
         _orgAssets.Columns.Add(Col("Tầng/phòng", "Location", 150));
         _orgAssets.Columns.Add(Col("SL", "Quantity", 40));
-        _orgAssets.Columns.Add(Col("Trạng thái", "Status", 100));
+        _orgAssets.Columns.Add(StatusCol("Trạng thái", "Status", 110));
         _orgScan.ToolTip = "Chọn tầng/phòng trong cây, đặt con trỏ vào đây rồi bắn súng mã vạch để gán thiết bị vào vị trí đó";
         _orgScan.KeyDown += async (_, e) =>
         {
@@ -299,7 +308,7 @@ public partial class MainWindow
         _supplierGrid.Columns.Add(Col("Zalo", "Zalo", 110));
         _supplierGrid.Columns.Add(Col("Email", "Email", 160));
         _supplierGrid.Columns.Add(StarCol("Địa chỉ", "Address"));
-        _supplierGrid.Columns.Add(Col("Trạng thái", "ActiveText", 110));
+        _supplierGrid.Columns.Add(StatusCol("Trạng thái", "ActiveText", 130));
         var add = UiKit.Button("Thêm nhà cung cấp");
         var edit = UiKit.Button("Sửa");
         add.Margin = edit.Margin = new Thickness(0, 0, 8, 0);
@@ -326,7 +335,7 @@ public partial class MainWindow
 
     private TabItem BuildAlertTab()
     {
-        _alertGrid.Columns.Add(Col("Loại", "Kind", 150));
+        _alertGrid.Columns.Add(StatusCol("Loại", "Kind", 175));
         _alertGrid.Columns.Add(Col("Mã", "Code", 120));
         _alertGrid.Columns.Add(Col("Tên", "Name", 200));
         _alertGrid.Columns.Add(Col("Chi nhánh", "Branch", 90));
@@ -383,7 +392,7 @@ public partial class MainWindow
         _userGrid.Columns.Add(Col("Vai trò", "Role", 140));
         _userGrid.Columns.Add(StarCol("Phạm vi", "Scope"));
         _userGrid.Columns.Add(Col("Email", "Email", 170));
-        _userGrid.Columns.Add(Col("Trạng thái", "Status", 140));
+        _userGrid.Columns.Add(StatusCol("Trạng thái", "Status", 150));
         var add = UiKit.Button("Thêm tài khoản");
         var access = UiKit.Button("Phân quyền");
         var reset = UiKit.Button("Đặt lại mật khẩu");
@@ -471,8 +480,18 @@ public partial class MainWindow
             "trial-over" => "Hết dùng thử: chỉ xem",
             "expired" => "Bản quyền hết hạn: chỉ xem",
             "revoked" => "Bản quyền bị thu hồi: chỉ xem",
-            _ => string.IsNullOrEmpty(_license.Str("expires")) ? string.Empty : $"Bản quyền đến {_license.Str("expires")}"
+            "active" => string.IsNullOrEmpty(_license.Str("expires")) ? "Bản quyền vĩnh viễn" : $"Bản quyền đến {_license.Str("expires")}",
+            _ => string.Empty
         };
+        // Huy hiệu trên thanh tiêu đề: vàng khi dùng thử, đỏ khi chỉ xem, xanh lá khi đã kích hoạt.
+        var readOnly = state is "trial-over" or "expired" or "revoked";
+        LicenseBadge.Visibility = LicenseText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        LicenseBadge.Background = new System.Windows.Media.SolidColorBrush(readOnly
+            ? System.Windows.Media.Color.FromRgb(0xFD, 0xE2, 0xE2)
+            : state == "active" ? System.Windows.Media.Color.FromRgb(0xDC, 0xF5, 0xE3) : System.Windows.Media.Color.FromRgb(0xFF, 0xC9, 0x4A));
+        LicenseText.Foreground = new System.Windows.Media.SolidColorBrush(readOnly
+            ? System.Windows.Media.Color.FromRgb(0xA6, 0x1B, 0x1B)
+            : state == "active" ? System.Windows.Media.Color.FromRgb(0x11, 0x80, 0x3A) : System.Windows.Media.Color.FromRgb(0x5A, 0x3B, 0x00));
 
         AlertSettingsView? settings = null;
         try

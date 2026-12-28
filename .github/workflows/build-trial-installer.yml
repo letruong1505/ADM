@@ -45,6 +45,10 @@ jobs:
           if ($p.ExitCode -ne 0) { Get-Content update.log -Tail 60; throw 'Bộ cập nhật lỗi' }
           $s = Invoke-RestMethod http://localhost:5000/api/setup/status
           Write-Host "Sau cập nhật máy chủ trả lời: version=$($s.version)"
+      - name: Gom nhật ký cài thử
+        if: always()
+        shell: pwsh
+        run: Copy-Item C:\ProgramData\AssetManager\cai-dat.log . -ErrorAction SilentlyContinue
       - name: Nhật ký cài thử
         if: always()
         uses: actions/upload-artifact@v4
@@ -53,4 +57,4 @@ jobs:
           path: |
             setup-server.log
             update.log
-            C:\ProgramData\AssetManager\cai-dat.log
+            cai-dat.log

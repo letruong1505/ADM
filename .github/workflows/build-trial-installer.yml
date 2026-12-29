@@ -26,7 +26,7 @@ jobs:
           $setup = Get-Item "out/AssetManager-Setup-*.exe" | Where-Object { $_.Name -notlike '*DayDu*' } | Select-Object -First 1
           Write-Host "Cài thử $($setup.Name) ($($setup.Length) byte)"
           # Chỉ chờ bộ cài (không chờ phần mềm mà bộ cài mở lại sau khi xong), tối đa 40 phút.
-          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/LOG=setup-server.log' -PassThru
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/DIR=D:\PhanMem\Quan ly tai san','/LOG=setup-server.log' -PassThru
           if (-not $p.WaitForExit(40 * 60 * 1000)) { Get-Content setup-server.log -Tail 60; throw 'Bộ cài chạy quá 40 phút' }
           Get-Process AssetManager -ErrorAction SilentlyContinue | Stop-Process -Force
           Write-Host "Mã thoát bộ cài: $($p.ExitCode)"
@@ -34,7 +34,12 @@ jobs:
           if ($p.ExitCode -ne 0) { Get-Content setup-server.log -Tail 60; throw 'Cài kiểu máy chủ lỗi' }
           $s = Invoke-RestMethod http://localhost:5000/api/setup/status
           Write-Host "Máy chủ trả lời: initialized=$($s.initialized) version=$($s.version)"
-          if (-not (Test-Path 'C:\Program Files\AssetManager\Client\AssetManager.exe')) { throw 'Thiếu AssetManager.exe' }
+          # Cài vào thư mục tự chọn (ổ D, có dấu cách) để kiểm tra tính năng đổi thư mục cài đặt.
+          if (-not (Test-Path 'D:\PhanMem\Quan ly tai san\Client\AssetManager.exe')) { throw 'Thiếu AssetManager.exe trong thư mục đã chọn' }
+          if (Test-Path 'C:\Program Files\AssetManager') { throw 'Bộ cài vẫn chép vào Program Files dù đã chọn thư mục khác' }
+          $svc = Get-CimInstance Win32_Service -Filter "Name='AssetManagerApi'"
+          Write-Host "Dịch vụ máy chủ chạy từ: $($svc.PathName)"
+          if ($svc.PathName -notlike '*D:\PhanMem\Quan ly tai san\Server*') { throw 'Dịch vụ máy chủ không chạy từ thư mục đã chọn' }
           if (-not (Test-Path "$env:PUBLIC\Desktop\Quản lý tài sản.lnk")) { throw 'Thiếu lối tắt trên màn hình' }
       - name: Chạy thử bộ cập nhật trên máy đã cài
         shell: pwsh
@@ -47,6 +52,10 @@ jobs:
           if ($p.ExitCode -ne 0) { Get-Content update.log -Tail 60; throw 'Bộ cập nhật lỗi' }
           $s = Invoke-RestMethod http://localhost:5000/api/setup/status
           Write-Host "Sau cập nhật máy chủ trả lời: version=$($s.version)"
+          # Bộ cập nhật phải giữ đúng thư mục khách đã chọn lúc cài.
+          if (Test-Path 'C:\Program Files\AssetManager') { throw 'Bộ cập nhật cài sang Program Files thay vì thư mục cũ' }
+          $exe = Get-Item 'D:\PhanMem\Quan ly tai san\Client\AssetManager.exe'
+          Write-Host "Phần mềm sau cập nhật: $($exe.VersionInfo.ProductVersion)"
       - name: Gom nhật ký cài thử
         if: always()
         shell: pwsh

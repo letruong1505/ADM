@@ -14,7 +14,7 @@ public partial class MainWindow
     private readonly TextBox _orgScan = new() { Width = 200 };
     private readonly DataGrid _supplierGrid = ReadOnlyGrid();
     private readonly DataGrid _alertGrid = ReadOnlyGrid();
-    private readonly TabItem _alertTab = new() { Header = "Cảnh báo" };
+    private readonly TabItem _alertTab = new() { Header = "Cảnh báo", Tag = "\uE7BA" };
     private readonly DataGrid _userGrid = ReadOnlyGrid();
     private readonly StackPanel _licensePanel = new() { Margin = new Thickness(12) };
     private JsonElement _license;
@@ -44,7 +44,7 @@ public partial class MainWindow
         Tabs.Items.Add(BuildSupplierTab());
         Tabs.Items.Add(BuildAlertTab());
         if (_isAdmin) Tabs.Items.Add(BuildUserTab());
-        Tabs.Items.Add(new TabItem { Header = "Bản quyền và cài đặt", Content = new ScrollViewer { Content = _licensePanel } });
+        Tabs.Items.Add(new TabItem { Header = "Bản quyền và cài đặt", Tag = "\uE713", Content = new ScrollViewer { Content = _licensePanel } });
     }
 
     private async Task ReloadExtraTabsAsync()
@@ -155,7 +155,7 @@ public partial class MainWindow
         DockPanel.SetDock(toolbar, Dock.Top);
         root.Children.Add(toolbar);
         root.Children.Add(grid);
-        return new TabItem { Header = "Đơn vị", Content = root };
+        return new TabItem { Header = "Đơn vị", Tag = "\uE80F", Content = root };
     }
 
     private NodeTag? SelectedNode() => (_orgTree.SelectedItem as TreeViewItem)?.Tag as NodeTag;
@@ -328,7 +328,7 @@ public partial class MainWindow
         DockPanel.SetDock(bar, Dock.Top);
         root.Children.Add(bar);
         root.Children.Add(_supplierGrid);
-        return new TabItem { Header = "Nhà cung cấp", Content = root };
+        return new TabItem { Header = "Nhà cung cấp", Tag = "\uE719", Content = root };
     }
 
     // ===================== Cảnh báo =====================
@@ -431,7 +431,7 @@ public partial class MainWindow
         root.Children.Add(bar);
         root.Children.Add(hint);
         root.Children.Add(_userGrid);
-        return new TabItem { Header = "Tài khoản", Content = root };
+        return new TabItem { Header = "Tài khoản", Tag = "\uE77B", Content = root };
     }
 
     private async Task RunUsers(Func<Task> action)

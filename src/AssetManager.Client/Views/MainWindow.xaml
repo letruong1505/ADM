@@ -120,7 +120,7 @@
         </TabControl>
 
         <!-- Đầu cột menu: logo, tên phần mềm, người dùng, bản quyền. -->
-        <StackPanel Width="210" Height="150" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0">
+        <StackPanel Width="210" Height="160" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,0,0,0">
             <StackPanel Orientation="Horizontal" Margin="18,18,12,8">
                 <Image Source="pack://application:,,,/app-icon.png" Width="36" Height="36" Margin="0,0,10,0"/>
                 <StackPanel VerticalAlignment="Center">
@@ -128,7 +128,7 @@
                     <TextBlock Text="Chuỗi Bar, KTV" Foreground="#BFD6FF" FontSize="11"/>
                 </StackPanel>
             </StackPanel>
-            <TextBlock x:Name="UserText" Foreground="White" FontWeight="SemiBold" Margin="18,4,12,6" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="UserText" Foreground="White" FontWeight="SemiBold" Margin="18,2,12,6" TextWrapping="Wrap" MaxHeight="40"/>
             <Border x:Name="LicenseBadge" Background="#FFC94A" CornerRadius="12" Padding="10,3" Margin="18,0,12,0" HorizontalAlignment="Left" Visibility="Collapsed">
                 <TextBlock x:Name="LicenseText" Foreground="#5A3B00" FontWeight="SemiBold" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
             </Border>

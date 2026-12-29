@@ -139,7 +139,11 @@
                             <DockPanel>
                                 <TextBlock x:Name="Icon" DockPanel.Dock="Left" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets"
                                            FontSize="16" Width="22" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" TextBlock.FontWeight="SemiBold"/>
+                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" TextBlock.FontWeight="SemiBold">
+                                    <ContentPresenter.Resources>
+                                        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                                    </ContentPresenter.Resources>
+                                </ContentPresenter>
                             </DockPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -168,7 +172,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"/>
-                            <ScrollViewer Grid.Column="0" Margin="12,150,12,120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer Grid.Column="0" Margin="12,160,12,120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel IsItemsHost="True"/>
                             </ScrollViewer>
                             <DockPanel Grid.Column="1" Background="{StaticResource PageBrush}">

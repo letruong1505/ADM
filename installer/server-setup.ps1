@@ -3,6 +3,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$AppDir,
     [string]$SqlSetup = '',
+    [switch]$SqlDownload,
     [Parameter(Mandatory = $true)][string]$Log
 )
 $ErrorActionPreference = 'Stop'
@@ -15,6 +16,40 @@ $serviceName = 'AssetManagerApi'
 $firewallName = 'AssetManager API (TCP 5000)'
 $dbName = 'AssetManager'
 $instanceKey = 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL'
+# SQL Server 2022 Express (bản cài trọn gói, tiếng Anh) trên trang tải của Microsoft.
+$sqlUrl = 'https://download.microsoft.com/download/3/8/d/38de7036-2433-4207-8eae-06e247e17b25/SQLEXPR_x64_ENU.exe'
+
+function Get-SqlFromMicrosoft {
+    # Tải về thư mục tạm, chỉ dùng khi file có chữ ký số hợp lệ của Microsoft.
+    $dir = Join-Path $env:TEMP 'AssetManager-SQL'
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $file = Join-Path $dir 'SQLEXPR_x64_ENU.exe'
+    Remove-Item $file -Force -ErrorAction SilentlyContinue
+    Write-Host "Đang tải SQL Server Express từ $sqlUrl"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $ProgressPreference = 'SilentlyContinue'
+    $ok = $false
+    for ($i = 1; $i -le 3 -and -not $ok; $i++) {
+        try {
+            Invoke-WebRequest -Uri $sqlUrl -OutFile $file -UseBasicParsing -TimeoutSec 1800
+            $ok = $true
+        } catch {
+            Write-Host "Lần tải $i lỗi: $($_.Exception.Message)"
+            Start-Sleep -Seconds 10
+        }
+    }
+    if (-not $ok) {
+        throw 'Không tải được SQL Server Express từ Microsoft. Máy chủ cần Internet ở lần cài đầu; hoặc dùng bộ cài đầy đủ AssetManager-Setup-DayDu (kèm sẵn SQL).'
+    }
+    $size = (Get-Item $file).Length
+    $sig = Get-AuthenticodeSignature -FilePath $file
+    Write-Host "Đã tải $size byte; chữ ký: $($sig.Status) $($sig.SignerCertificate.Subject)"
+    if ($size -lt 100MB -or $sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+        Remove-Item $file -Force -ErrorAction SilentlyContinue
+        throw 'File SQL Server tải về không đúng (sai kích thước hoặc không có chữ ký số của Microsoft). Đã xóa file, hãy chạy lại bộ cài.'
+    }
+    return $file
+}
 
 function Test-DatabaseAttached {
     # Database đang gắn vào SQL thì file .mdf/.ldf là file đang dùng, không phải file sót.
@@ -40,12 +75,18 @@ try {
     if ($hasSql) {
         Write-Host 'Đã có SQL Server instance SQLEXPRESS, bỏ qua bước cài SQL.'
     } else {
+        $downloaded = $false
         if (-not $SqlSetup -or -not (Test-Path $SqlSetup)) {
-            throw 'Máy này chưa có SQL Server Express. Hãy dùng bộ cài đầy đủ AssetManager-Setup (không phải bộ cập nhật).'
+            if (-not $SqlDownload) {
+                throw 'Máy này chưa có SQL Server Express. Hãy dùng bộ cài AssetManager-Setup (không phải bộ cập nhật).'
+            }
+            $SqlSetup = Get-SqlFromMicrosoft
+            $downloaded = $true
         }
         Write-Host 'Đang cài SQL Server Express, có thể mất 10-20 phút.'
         $sqlArgs = '/QS /ACTION=Install /FEATURES=SQLENGINE /INSTANCENAME=SQLEXPRESS /SQLSYSADMINACCOUNTS="BUILTIN\Administrators" /IACCEPTSQLSERVERLICENSETERMS /UPDATEENABLED=0 /SQLSVCSTARTUPTYPE=Automatic'
         $p = Start-Process -FilePath $SqlSetup -ArgumentList $sqlArgs -Wait -PassThru
+        if ($downloaded) { Remove-Item (Split-Path -Parent $SqlSetup) -Recurse -Force -ErrorAction SilentlyContinue }
         if ($p.ExitCode -notin 0, 3010) { throw "Cài SQL Server thất bại, mã lỗi $($p.ExitCode)." }
     }
 

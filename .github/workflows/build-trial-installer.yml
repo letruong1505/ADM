@@ -22,7 +22,9 @@ jobs:
       - name: Cài thử kiểu máy chủ (im lặng) và kiểm tra máy chủ chạy
         shell: pwsh
         run: |
-          $setup = Get-ChildItem out/AssetManager-Setup-*.exe | Select-Object -First 1
+          # Bộ cài nhỏ: máy CI chưa có SQL nên bộ cài phải tự tải SQL Server Express từ Microsoft.
+          $setup = Get-Item "out/AssetManager-Setup-*.exe" | Where-Object { $_.Name -notlike '*DayDu*' } | Select-Object -First 1
+          Write-Host "Cài thử $($setup.Name) ($($setup.Length) byte)"
           # Chỉ chờ bộ cài (không chờ phần mềm mà bộ cài mở lại sau khi xong), tối đa 40 phút.
           $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/LOG=setup-server.log' -PassThru
           if (-not $p.WaitForExit(40 * 60 * 1000)) { Get-Content setup-server.log -Tail 60; throw 'Bộ cài chạy quá 40 phút' }

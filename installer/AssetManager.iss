@@ -1,6 +1,8 @@
 ﻿; Bộ cài Quản lý tài sản (Inno Setup 6.5+). Dựng bằng installer\build.ps1, không chạy tay.
 ;   /DAppVer=1.2.0   số phiên bản (lấy từ AssetManager.Client.csproj)
-;   /DWithSql=1      bộ cài đầy đủ, kèm SQL Server Express; không có thì là bộ cập nhật (nhỏ, cho máy đã cài)
+;   /DSqlOnline=1    bộ cài (nhỏ, ~95 MB): máy chủ chưa có SQL thì tải SQL Server Express từ Microsoft khi cài
+;   /DWithSql=1      bộ cài đầy đủ, kèm sẵn SQL Server Express (cho máy không có Internet)
+;   không có cả hai  bộ cập nhật (nhỏ, chỉ cho máy đã cài)
 ;   /DOutName=...    tên file exe
 #ifndef AppVer
   #define AppVer "0.0.0"
@@ -103,10 +105,10 @@ var
   Code: Integer;
 begin
   Result := '';
-#ifndef WithSql
+#if !Defined(WithSql) && !Defined(SqlOnline)
   if WizardIsComponentSelected('server') and not SqlExpressInstalled then
   begin
-    Result := 'Máy này chưa cài phần máy chủ. Bộ cập nhật chỉ dùng cho máy đã cài; hãy chạy bộ cài đầy đủ AssetManager-Setup.';
+    Result := 'Máy này chưa cài phần máy chủ. Bộ cập nhật chỉ dùng cho máy đã cài; hãy chạy bộ cài AssetManager-Setup.';
     Exit;
   end;
 #endif
@@ -122,11 +124,23 @@ var
   Log, Params: String;
 begin
   Log := ExpandConstant('{commonappdata}\AssetManager\cai-dat.log');
-  WizardForm.StatusLabel.Caption := 'Đang thiết lập máy chủ: SQL Server Express, dịch vụ và tường lửa. Lần cài đầu có thể mất 10-20 phút, vui lòng chờ...';
+  if SqlExpressInstalled then
+    WizardForm.StatusLabel.Caption := 'Đang thiết lập máy chủ: dịch vụ và tường lửa, vui lòng chờ...'
+  else
+#ifdef SqlOnline
+    WizardForm.StatusLabel.Caption := 'Đang tải SQL Server Express từ Microsoft (khoảng 260 MB) và cài đặt. Lần cài đầu có thể mất 15-30 phút, vui lòng chờ...';
+#else
+    WizardForm.StatusLabel.Caption := 'Đang cài SQL Server Express, dịch vụ và tường lửa. Lần cài đầu có thể mất 10-20 phút, vui lòng chờ...';
+#endif
   WizardForm.ProgressGauge.Style := npbstMarquee;
   Params := '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\Setup\server-setup.ps1') + '"' +
             ' -AppDir "' + ExpandConstant('{app}') + '"' +
+#ifdef WithSql
             ' -SqlSetup "' + ExpandConstant('{tmp}\SQLEXPR_x64_ENU.exe') + '"' +
+#endif
+#ifdef SqlOnline
+            ' -SqlDownload' +
+#endif
             ' -Log "' + Log + '"';
   if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'), Params, '', SW_HIDE, ewWaitUntilTerminated, Code) then
     Code := -1;

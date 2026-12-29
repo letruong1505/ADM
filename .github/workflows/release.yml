@@ -1,7 +1,8 @@
 name: Phát hành Quản lý tài sản
 
 # Chạy tay: GitHub → Actions → "Phát hành Quản lý tài sản" → Run workflow.
-# Dựng bộ cài, ký bộ cập nhật và đưa lên Cloudflare R2 để phần mềm của khách tự cập nhật.
+# Dựng bộ cài, ký bộ cập nhật và đưa lên Cloudflare R2: bộ cài cho máy mới (link cố định adm/AssetManager-Setup.exe)
+# và bộ cập nhật để phần mềm của khách tự cập nhật. Bộ cài đầy đủ kèm SQL (Setup-DayDu, ~370 MB) chỉ nằm trong artifact.
 # Cần 3 secret của repo (giống repo digitalshop): UPDATE_SIGN_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
 on:
   workflow_dispatch:
@@ -67,13 +68,20 @@ jobs:
           VER=${{ needs.build.outputs.version }}
           F="AssetManager-CapNhat-$VER.exe"
           node installer/ky-capnhat.mjs "rel/$F" "$VER" "$PUBLIC_BASE/$R2_DIR/$F" "$NOTES" "$UPDATE_PUB" rel/latest-adm.json
-      - name: Đưa lên Cloudflare R2 (bộ cập nhật trước, file latest sau cùng)
+      - name: Đưa lên Cloudflare R2 (bộ cài, bộ cập nhật, file latest sau cùng)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           VER=${{ needs.build.outputs.version }}
-          put() { npx --yes wrangler@4 r2 object put "$R2_BUCKET/$R2_DIR/$1" --file "rel/$1" --content-type "$2" --remote; }
+          put() { npx --yes wrangler@4 r2 object put "$R2_BUCKET/$R2_DIR/$1" --file "rel/${3:-$1}" --content-type "$2" --remote; }
+          SETUP="AssetManager-Setup-$VER.exe"
+          SIZE=$(stat -c %s "rel/$SETUP")
+          echo "$SETUP: $SIZE byte"
+          [ "$SIZE" -lt 314572800 ] || { echo "Bộ cài quá 300 MiB, wrangler không tải lên được"; exit 1; }
+          put "$SETUP" application/octet-stream
+          put AssetManager-Setup.exe application/octet-stream "$SETUP"
+          curl -fsSI "$PUBLIC_BASE/$R2_DIR/AssetManager-Setup.exe" | head -1
           put "AssetManager-CapNhat-$VER.exe" application/octet-stream
           curl -fsSI "$PUBLIC_BASE/$R2_DIR/AssetManager-CapNhat-$VER.exe" | head -1
           put latest-adm.json application/json
@@ -82,3 +90,4 @@ jobs:
           sleep 5
           curl -fsS "$PUBLIC_BASE/$R2_DIR/latest-adm.json" | tee /dev/stderr | grep -q "\"version\": \"${{ needs.build.outputs.version }}\""
           echo "Đã phát hành ${{ needs.build.outputs.version }}"
+          echo "Link tải bộ cài: $PUBLIC_BASE/$R2_DIR/AssetManager-Setup.exe"

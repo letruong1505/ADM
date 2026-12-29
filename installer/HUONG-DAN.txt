@@ -7,7 +7,9 @@ Yêu cầu:
 1. Cài máy chủ (máy giữ dữ liệu, cài trước)
    - Chạy AssetManager-Setup-x.y.z.exe, bấm "Có" khi Windows hỏi quyền quản trị.
    - Đọc và chọn "Tôi đồng ý" điều khoản sử dụng, chọn kiểu "Máy chủ: cài đầy đủ".
-   - Chờ đến khi bộ cài báo xong. Lần đầu cài SQL Server Express mất khoảng 10-20 phút.
+   - Chờ đến khi bộ cài báo xong. Lần đầu bộ cài tự tải SQL Server Express từ Microsoft (khoảng 260 MB,
+     cần Internet) rồi cài, mất khoảng 15-30 phút.
+   - Máy chủ không có Internet: dùng bộ cài đầy đủ AssetManager-Setup-DayDu-x.y.z.exe (kèm sẵn SQL, khoảng 370 MB).
    - Mở "Quản lý tài sản" trên màn hình. Ô Máy chủ để localhost, Cổng 5000.
    - Đăng nhập lần đầu: tên admin, mật khẩu Admin. Phần mềm bắt đổi mật khẩu ngay
      (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt) và hiện mã khôi phục một lần: ghi lại.

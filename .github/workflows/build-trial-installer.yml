@@ -26,7 +26,7 @@ jobs:
           $setup = Get-Item "out/AssetManager-Setup-*.exe" | Where-Object { $_.Name -notlike '*DayDu*' } | Select-Object -First 1
           Write-Host "Cài thử $($setup.Name) ($($setup.Length) byte)"
           # Chỉ chờ bộ cài (không chờ phần mềm mà bộ cài mở lại sau khi xong), tối đa 40 phút.
-          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/DIR=D:\PhanMem\Quan ly tai san','/LOG=setup-server.log' -PassThru
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TYPE=server','/DIR="D:\PhanMem\Quan ly tai san"','/LOG=setup-server.log' -PassThru
           if (-not $p.WaitForExit(40 * 60 * 1000)) { Get-Content setup-server.log -Tail 60; throw 'Bộ cài chạy quá 40 phút' }
           Get-Process AssetManager -ErrorAction SilentlyContinue | Stop-Process -Force
           Write-Host "Mã thoát bộ cài: $($p.ExitCode)"

@@ -7,6 +7,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Log
 )
 $ErrorActionPreference = 'Stop'
+# Chỉ nạp module của Windows PowerShell 5.1: chạy từ PowerShell 7 thì biến PSModulePath kế thừa trỏ sang module 7.x, nạp lỗi.
+$env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Log) | Out-Null
 Start-Transcript -Path $Log -Append | Out-Null
 

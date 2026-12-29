@@ -93,6 +93,15 @@ Filename: "{sys}\sc.exe"; Parameters: "delete AssetManagerApi"; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""AssetManager API (TCP 5000)"""; Flags: runhidden; RunOnceId: "DeleteFirewall"
 
 [Code]
+var
+  ServerSetupFailed: Boolean;
+
+// Thiết lập máy chủ lỗi thì bộ cài trả mã thoát 20 (cài im lặng và CI biết là lỗi).
+function GetCustomSetupExitCode: Integer;
+begin
+  if ServerSetupFailed then Result := 20 else Result := 0;
+end;
+
 function SqlExpressInstalled: Boolean;
 var
   Id: String;
@@ -148,7 +157,10 @@ begin
   if Code = 3 then
     SuppressibleMsgBox('Đã cài xong nhưng dịch vụ máy chủ chưa phản hồi. Khởi động lại máy rồi mở phần mềm. Nếu vẫn lỗi, gửi tệp ' + Log + ' cho Nam Linh qua Zalo 0968.646.853.', mbInformation, MB_OK, IDOK)
   else if Code <> 0 then
-    RaiseException('Thiết lập máy chủ chưa thành công (mã ' + IntToStr(Code) + '). Chi tiết trong tệp ' + Log + '. Gửi tệp này cho Nam Linh qua Zalo 0968.646.853 để được hỗ trợ.');
+  begin
+    ServerSetupFailed := True;
+    SuppressibleMsgBox('Thiết lập máy chủ chưa thành công (mã ' + IntToStr(Code) + '). Chi tiết trong tệp ' + Log + '. Chạy lại bộ cài, hoặc gửi tệp này cho Nam Linh qua Zalo 0968.646.853 để được hỗ trợ.', mbError, MB_OK, IDOK);
+  end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

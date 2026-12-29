@@ -40,6 +40,7 @@ jobs:
           $svc = Get-CimInstance Win32_Service -Filter "Name='AssetManagerApi'"
           Write-Host "Dịch vụ máy chủ chạy từ: $($svc.PathName)"
           if ($svc.PathName -notlike '*D:\PhanMem\Quan ly tai san\Server*') { throw 'Dịch vụ máy chủ không chạy từ thư mục đã chọn' }
+          if (-not $svc.PathName.StartsWith('"')) { throw 'Đường dẫn dịch vụ có dấu cách nhưng thiếu ngoặc kép' }
           if (-not (Test-Path "$env:PUBLIC\Desktop\Quản lý tài sản.lnk")) { throw 'Thiếu lối tắt trên màn hình' }
       - name: Chạy thử bộ cập nhật trên máy đã cài
         shell: pwsh

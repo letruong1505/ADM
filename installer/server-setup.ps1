@@ -126,8 +126,10 @@ try {
         sc.exe delete $serviceName | Out-Null
         Start-Sleep -Seconds 2
     }
-    sc.exe create $serviceName binPath= "`"$serverDir\AssetManager.Api.exe`"" start= auto DisplayName= "Quản lý tài sản - API" | Out-Null
-    sc.exe description $serviceName 'Máy chủ API phần mềm quản lý tài sản' | Out-Null
+    # New-Service giữ nguyên dấu ngoặc kép quanh đường dẫn (sc.exe trên PowerShell 5.1 làm mất ngoặc, đường dẫn có dấu cách sẽ không an toàn).
+    New-Service -Name $serviceName -BinaryPathName "`"$serverDir\AssetManager.Api.exe`"" -StartupType Automatic `
+        -DisplayName 'Quản lý tài sản - API' -Description 'Máy chủ API phần mềm quản lý tài sản' | Out-Null
+    Write-Host "Dịch vụ: $((Get-CimInstance Win32_Service -Filter "Name='$serviceName'").PathName)"
     sc.exe failure $serviceName reset= 86400 actions= restart/60000/restart/60000/restart/60000 | Out-Null
     if (-not (Get-NetFirewallRule -DisplayName $firewallName -ErrorAction SilentlyContinue)) {
         New-NetFirewallRule -DisplayName $firewallName -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow | Out-Null

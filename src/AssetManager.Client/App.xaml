@@ -3,27 +3,26 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <!-- Bảng màu: xanh dương chủ đạo, xanh lá / vàng / đỏ cho trạng thái. -->
-        <Color x:Key="PrimaryColor">#1F6FD1</Color>
-        <Color x:Key="PrimaryDarkColor">#0B3A8C</Color>
-        <SolidColorBrush x:Key="PrimaryBrush" Color="#1F6FD1"/>
-        <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#0B3A8C"/>
-        <SolidColorBrush x:Key="PrimarySoftBrush" Color="#E7F0FD"/>
-        <SolidColorBrush x:Key="PageBrush" Color="#F3F6FB"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#D5DEEA"/>
-        <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#0B3A8C" Offset="0"/>
-            <GradientStop Color="#1F6FD1" Offset="0.6"/>
-            <GradientStop Color="#18A0C8" Offset="1"/>
-        </LinearGradientBrush>
+        <Color x:Key="PrimaryColor">#1C2230</Color>
+        <Color x:Key="PrimaryDarkColor">#11151D</Color>
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#1C2230"/>
+        <SolidColorBrush x:Key="PrimaryDarkBrush" Color="#11151D"/>
+        <SolidColorBrush x:Key="PrimarySoftBrush" Color="#F1EEE8"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#F2A93B"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#6B7280"/>
+        <SolidColorBrush x:Key="PageBrush" Color="#F4F2EE"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#E3DED4"/>
+        <!-- Làm mới giao diện ("kho đêm"): nền than chì phẳng, không chuyển màu. -->
+        <SolidColorBrush x:Key="HeaderBrush" Color="#161A22"/>
 
-        <!-- Nút thường: nền xanh nhạt, chữ xanh. Nút mặc định (IsDefault): nền xanh đậm, chữ trắng. -->
+        <!-- Nút thường: nền giấy, chữ than chì. Nút mặc định (IsDefault): nền than chì, chữ trắng. -->
         <Style TargetType="Button">
-            <Setter Property="Padding" Value="14,5"/>
+            <Setter Property="Padding" Value="16,7"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="MinHeight" Value="36"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
             <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}"/>
-            <Setter Property="BorderBrush" Value="#B9D2F5"/>
+            <Setter Property="BorderBrush" Value="#D9D3C7"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -31,16 +30,16 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#D3E5FC"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#E7E2D8"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#BCD7FA"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#DCD5C8"/>
                             </Trigger>
                             <Trigger Property="IsDefault" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}"/>
@@ -52,7 +51,7 @@
                                     <Condition Property="IsDefault" Value="True"/>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="Bd" Property="Background" Value="#185DB3"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2A3242"/>
                             </MultiTrigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Background" Value="#EEF1F5"/>
@@ -65,15 +64,15 @@
             </Setter>
         </Style>
 
-        <!-- Nút nổi bật (thêm mới, in tem): nền xanh đậm. -->
+        <!-- Nút nổi bật (thêm mới): màu hổ phách, điểm nhấn duy nhất. -->
         <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource PrimaryDarkBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="#D98F1F"/>
+            <Setter Property="Foreground" Value="#1C2230"/>
         </Style>
         <Style x:Key="GreenButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#16A34A"/>
-            <Setter Property="BorderBrush" Value="#11803A"/>
+            <Setter Property="Background" Value="#15803D"/>
+            <Setter Property="BorderBrush" Value="#15803D"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
         <!-- Nút trên thanh tiêu đề màu. -->
@@ -84,17 +83,17 @@
         </Style>
 
         <Style TargetType="TextBox">
-            <Setter Property="Padding" Value="5,4"/>
-            <Setter Property="BorderBrush" Value="#B8C6D9"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="#CFC8BB"/>
         </Style>
         <Style TargetType="PasswordBox">
-            <Setter Property="Padding" Value="5,4"/>
-            <Setter Property="BorderBrush" Value="#B8C6D9"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="#CFC8BB"/>
         </Style>
 
-        <!-- Tab: tab đang chọn nền xanh chữ trắng. -->
+        <!-- Tab: tab đang chọn nền than chì chữ trắng. -->
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#26364D"/>
+            <Setter Property="Foreground" Value="#1C2230"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -104,7 +103,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#DCE9FB"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#ECE7DE"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}"/>
@@ -122,20 +121,16 @@
             <Setter Property="Padding" Value="4"/>
         </Style>
 
-        <!-- Menu dọc bên trái (giống Digital Shop): thanh xanh đậm, mục đang chọn nền trắng chữ xanh. -->
-        <LinearGradientBrush x:Key="SidebarBrush" StartPoint="0,0" EndPoint="0,1">
-            <GradientStop Color="#0B3A8C" Offset="0"/>
-            <GradientStop Color="#164FA8" Offset="0.55"/>
-            <GradientStop Color="#1A6CC4" Offset="1"/>
-        </LinearGradientBrush>
+        <!-- Menu dọc bên trái: thanh than chì, mục đang chọn tô màu hổ phách. -->
+        <SolidColorBrush x:Key="SidebarBrush" Color="#161A22"/>
         <Style x:Key="SideNavItem" TargetType="TabItem">
-            <Setter Property="Foreground" Value="#DCE8FF"/>
-            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Foreground" Value="#B9C0CC"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="12,9" Margin="0,1">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,10" Margin="0,2">
                             <DockPanel>
                                 <TextBlock x:Name="Icon" DockPanel.Dock="Left" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets"
                                            FontSize="16" Width="22" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -148,12 +143,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="White"/>
-                                <Setter Property="Foreground" Value="{StaticResource PrimaryDarkBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#1C2230"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -176,9 +171,9 @@
                                 <StackPanel IsItemsHost="True"/>
                             </ScrollViewer>
                             <DockPanel Grid.Column="1" Background="{StaticResource PageBrush}">
-                                <TextBlock DockPanel.Dock="Top" Margin="20,16,20,6" FontSize="24" FontWeight="Bold" Foreground="#16263F"
+                                <TextBlock DockPanel.Dock="Top" Margin="22,20,22,10" FontSize="30" FontWeight="Bold" Foreground="#1C2230"
                                            Text="{Binding SelectedItem.Header, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                <Border Margin="14,4,14,14" Background="White" CornerRadius="10" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="6">
+                                <Border Margin="16,4,16,16" Background="White" CornerRadius="14" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="10">
                                     <ContentPresenter ContentSource="SelectedContent"/>
                                 </Border>
                             </DockPanel>
@@ -188,32 +183,34 @@
             </Setter>
         </Style>
         <Style x:Key="SideButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#1FFFFFFF"/>
-            <Setter Property="BorderBrush" Value="#4DFFFFFF"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#2E3543"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
         </Style>
 
-        <!-- Bảng: tiêu đề xanh đậm, hàng xen màu, dòng chọn xanh nhạt. -->
+        <!-- Bảng: tiêu đề chữ xám trên nền trắng có gạch dưới đậm, chỉ kẻ ngang, dòng chọn màu hổ phách nhạt. -->
         <Style TargetType="DataGrid">
             <Setter Property="Background" Value="White"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="RowBackground" Value="White"/>
-            <Setter Property="AlternatingRowBackground" Value="#F3F8FF"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#E3EAF3"/>
-            <Setter Property="VerticalGridLinesBrush" Value="#E3EAF3"/>
-            <Setter Property="RowHeight" Value="28"/>
+            <Setter Property="AlternatingRowBackground" Value="#FAF8F5"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EEEAE3"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#EEEAE3"/>
+            <Setter Property="RowHeight" Value="34"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
-            <Setter Property="ColumnHeaderHeight" Value="32"/>
+            <Setter Property="ColumnHeaderHeight" Value="38"/>
         </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="8,0"/>
-            <Setter Property="BorderBrush" Value="#2C5BA8"/>
-            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="BorderBrush" Value="#1C2230"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
         </Style>
         <Style TargetType="DataGridCell">
             <Setter Property="Padding" Value="6,0"/>
@@ -229,8 +226,8 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#CDE3FF"/>
-                    <Setter Property="Foreground" Value="#0B2547"/>
+                    <Setter Property="Background" Value="#FCEBC9"/>
+                    <Setter Property="Foreground" Value="#1C2230"/>
                 </Trigger>
             </Style.Triggers>
         </Style>

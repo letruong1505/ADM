@@ -12,11 +12,15 @@ public partial class App : Application
 
         // Mọi cửa sổ dùng chung biểu tượng phần mềm trên thanh tiêu đề và thanh tác vụ.
         var icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/app-icon.png"));
+        // Phông chữ Be Vietnam Pro (SIL OFL, nhúng trong phần mềm) cho mọi cửa sổ, thay cho Segoe UI mặc định.
+        var appFont = new System.Windows.Media.FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Be Vietnam Pro");
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
             new RoutedEventHandler((sender, _) =>
             {
                 if (sender is not Window w) return;
                 if (w.Icon is null) w.Icon = icon;
+                if (w.ReadLocalValue(Control.FontFamilyProperty) == DependencyProperty.UnsetValue)
+                    w.FontFamily = appFont;
                 if (w.ReadLocalValue(Control.BackgroundProperty) == DependencyProperty.UnsetValue)
                     w.Background = (System.Windows.Media.Brush)FindResource("PageBrush");
             }));

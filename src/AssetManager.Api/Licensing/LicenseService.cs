@@ -22,6 +22,9 @@ namespace AssetManager.Api.Licensing;
 public sealed class LicenseOptions
 {
     public string Server { get; set; } = "https://namlinh-banquyen.namlinh.workers.dev";
+
+    /// <summary>Trang mua bản quyền trên website công ty; nút "Mở trang mua bản quyền" mở trang này kèm mã máy.</summary>
+    public string BuyPage { get; set; } = "https://namlinh.com.vn/mua.html";
     public string Product { get; set; } = "adm";
     public string PublicKey { get; set; } = "liHb941iLYtHy190MziQp1H4xUOG/JeGXEBWrK+dqk0=";
     public int TrialDays { get; set; } = 15;
@@ -65,7 +68,7 @@ public sealed class LicenseService(AppDbContext db, LicenseOptions options, Time
     public async Task<LicenseStatus> GetStatusAsync(CancellationToken ct = default)
     {
         var machine = MachineCode;
-        var buyUrl = $"{options.Server}/mua?sp={options.Product}&may={Uri.EscapeDataString(machine)}";
+        var buyUrl = $"{options.BuyPage}?sp={Uri.EscapeDataString(options.Product)}&may={Uri.EscapeDataString(machine)}#qlts";
         if (options.Disabled)
             return new LicenseStatus("active", machine, 0, null, true, null, null, null, null, "Kiểm tra bản quyền đang tắt.", null, buyUrl);
 

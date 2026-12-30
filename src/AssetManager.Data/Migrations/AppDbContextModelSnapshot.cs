@@ -418,6 +418,9 @@ namespace AssetManager.Data.Migrations
                     b.Property<Guid>("AssetId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("FromDepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -549,6 +552,11 @@ namespace AssetManager.Data.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)")
                         .HasColumnName("BranchIds");
+
+                    b.Property<string>("_permissionsCsv")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .HasColumnName("Permissions");
 
                     b.Property<string>("_provinceIdsCsv")
                         .IsRequired()

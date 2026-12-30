@@ -215,6 +215,15 @@ public sealed class Asset
         ActiveTransferId = null;
     }
 
+    /// <summary>Điều chuyển nội bộ: đổi tầng/phòng trong cùng chi nhánh, giữ nguyên trạng thái trước khi khóa.</summary>
+    internal void CompleteInternalMove(Guid transferId, Guid toDepartmentId)
+    {
+        EnsureLockedBy(transferId);
+        DepartmentId = toDepartmentId;
+        Status = _statusBeforeLock;
+        ActiveTransferId = null;
+    }
+
     /// <summary>Tài sản có chênh lệch khi nhận: giữ nguyên ở chi nhánh gửi và trả về trạng thái cũ.</summary>
     internal void ReturnToOrigin(Guid transferId)
     {

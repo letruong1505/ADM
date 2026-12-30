@@ -178,6 +178,35 @@ public sealed class TransferOrder
         Status = TransferStatus.Completed;
     }
 
+    // ---------- Điều chuyển nội bộ ----------
+
+    /// <summary>
+    /// Phiếu thông báo điều chuyển nội bộ: kế toán lập phiếu, thêm tài sản, rồi thông báo.
+    /// Thông báo là hoàn tất ngay: tài sản đổi sang phòng đích, không qua xuất kho và nhận hàng.
+    /// </summary>
+    public void Announce(DateOnly date)
+    {
+        if (Kind != TransferKind.Internal)
+            throw new DomainRuleException("Chỉ phiếu điều chuyển nội bộ mới thông báo và hoàn tất ngay.");
+        if (Status is not (TransferStatus.Draft or TransferStatus.AwaitingDispatch))
+            throw new DomainRuleException("Phiếu đã thông báo hoặc đã hủy.");
+        if (_lines.Count == 0)
+            throw new DomainRuleException("Phiếu chưa có tài sản nào.");
+        if (ToDepartmentId is not { } target)
+            throw new DomainRuleException("Điều chuyển nội bộ phải chọn tầng/phòng đích.");
+        var same = _lines.FirstOrDefault(l => l.FromDepartmentId == target);
+        if (same is not null)
+            throw new DomainRuleException($"Tài sản {same.Asset.Code} đã ở phòng đích, hãy bỏ khỏi phiếu.");
+
+        foreach (var line in _lines)
+        {
+            line.Asset.CompleteInternalMove(Id, target);
+            line.Result = LineResult.Received;
+        }
+        CompletedOn = date;
+        Status = TransferStatus.Completed;
+    }
+
     // ---------- Tiện ích ----------
 
     private TransferLine FindLine(Asset asset) =>

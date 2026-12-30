@@ -17,7 +17,7 @@ public sealed record SupplierRow(Guid Id, string Name, string TaxCode, string Co
 
 public sealed record AlertRow(string Kind, string Code, string Name, string Branch, string Date, string Message, Guid? AssetId);
 
-public sealed record UserRow(Guid Id, string Username, string FullName, string Email, string Role, string Scope, string Status, bool IsActive, JsonElement Raw);
+public sealed record UserRow(Guid Id, string Username, string FullName, string Email, string Role, string Scope, string Status, bool IsActive, JsonElement Raw, string Permissions = "");
 
 public sealed record TransferRow(Guid Id, string Number, string Kind, string Status, string From, string To, string Reason, string Effective);
 

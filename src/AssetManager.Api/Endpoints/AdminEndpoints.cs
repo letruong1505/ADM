@@ -37,6 +37,8 @@ public static class AdminEndpoints
                 req.Username, req.FullName, req.Email, req.Role, temporaryHash,
                 recoveryKey is null ? string.Empty : RecoveryKey.Hash(recoveryKey));
             user.GrantAccess(req.Role, req.AllBranches, branchIds, provinceIds);
+            if (req.Permissions is { } perms)
+                user.SetPermissions(req.Role == UserRole.Director ? Array.Empty<string>() : perms);
             user.SetTemporaryPassword(temporaryHash);
 
             users.Add(user);
@@ -67,6 +69,8 @@ public static class AdminEndpoints
                 return Responses.Error(422, "Phải còn ít nhất một kế toán có quyền toàn bộ (kế toán trưởng).");
 
             user.GrantAccess(req.Role, req.AllBranches, branchIds, provinceIds);
+            if (req.Permissions is { } perms)
+                user.SetPermissions(req.Role == UserRole.Director ? Array.Empty<string>() : perms);
             await uow.SaveChangesAsync();
             return Results.Ok(Views.UserView(user));
         });

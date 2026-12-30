@@ -12,11 +12,10 @@ public partial class CreateTransferWindow : Window
         _api = api;
         KindBox.ItemsSource = new[]
         {
-            new Item<string>("Internal", "Nội bộ chi nhánh"),
             new Item<string>("CrossBranch", "Liên chi nhánh"),
             new Item<string>("CustodianChange", "Đổi người sử dụng")
         };
-        KindBox.SelectedIndex = 1;
+        KindBox.SelectedIndex = 0;
         EffectiveDatePicker.SelectedDate = DateTime.Today;
         ToBox.SelectionChanged += async (_, _) => await LoadDepartmentsAsync();
         Loaded += async (_, _) => await LoadBranchesAsync();

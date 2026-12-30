@@ -12,6 +12,15 @@ internal static class UserWindow
         public override string ToString() => Text;
     }
 
+    /// <summary>Quyền thao tác, cùng mã với máy chủ (AssetManager.Domain.Permissions).</summary>
+    public static readonly (string Code, string Label)[] PermissionList =
+    {
+        ("assets", "Tài sản: thêm, sửa thiết bị; in tem; gán tầng/phòng"),
+        ("transfers", "Điều chuyển giữa các chi nhánh"),
+        ("internal", "Điều chuyển nội bộ giữa các phòng trong chi nhánh"),
+        ("suppliers", "Nhà cung cấp: thêm, sửa")
+    };
+
     public static bool Show(Window owner, ApiClient api, OrgData org, JsonElement? existing)
     {
         var isNew = existing is null;
@@ -25,7 +34,7 @@ internal static class UserWindow
             ItemsSource = new[]
             {
                 new Item<string>("Accountant", "Kế toán"), new Item<string>("Director", "Giám đốc (chỉ xem toàn bộ)"),
-                new Item<string>("BranchManager", "Quản lý chi nhánh (chỉ xem)"), new Item<string>("InventoryCounter", "Nhân viên kiểm kê (chỉ xem)")
+                new Item<string>("BranchManager", "Quản lý chi nhánh"), new Item<string>("InventoryCounter", "Nhân viên kiểm kê")
             },
             SelectedIndex = 0
         };
@@ -35,6 +44,11 @@ internal static class UserWindow
         var provinces = new ListBox { SelectionMode = SelectionMode.Multiple, Height = 90, ItemsSource = org.Provinces.Select(p => new Choice(p.Id, p.Name)).ToList() };
         var branches = new ListBox { SelectionMode = SelectionMode.Multiple, Height = 110, ItemsSource = org.Branches.Select(b => new Choice(b.Id, org.BranchLabel(b))).ToList() };
         byProvince.IsChecked = true;
+
+        // Quyền thao tác: xem trong phạm vi thì luôn được; các ô dưới mở từng loại thao tác ghi.
+        var permBoxes = PermissionList.Select(p => new CheckBox { Content = p.Label, Tag = p.Code, Margin = new Thickness(0, 2, 0, 2) }).ToList();
+        var permNote = new TextBlock { Foreground = System.Windows.Media.Brushes.Gray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+        foreach (var box in permBoxes) box.IsChecked = true;
 
         if (existing is { } e)
         {
@@ -49,11 +63,38 @@ internal static class UserWindow
             byBranch.IsChecked = !isAll && pIds.Count == 0;
         }
 
+        if (existing is { } ex0 && ex0.TryGetProperty("permissions", out var pe) && pe.ValueKind == JsonValueKind.Array)
+        {
+            var have = pe.EnumerateArray().Select(x => x.GetString()).ToHashSet();
+            foreach (var box in permBoxes) box.IsChecked = have.Contains((string)box.Tag);
+        }
+
+        string? lastRole = (role.SelectedItem as Item<string>)?.Value;
         void Sync()
         {
             provinces.IsEnabled = byProvince.IsChecked == true;
             branches.IsEnabled = byBranch.IsChecked == true;
+            var r = (role.SelectedItem as Item<string>)?.Value;
+            // Đổi vai trò thì gợi ý quyền mặc định: kế toán đủ quyền, vai trò khác chưa có quyền.
+            if (r != lastRole)
+            {
+                foreach (var box in permBoxes) box.IsChecked = r == "Accountant";
+                lastRole = r;
+            }
+            var chief = r == "Accountant" && all.IsChecked == true;
+            var director = r == "Director";
+            foreach (var box in permBoxes)
+            {
+                box.IsEnabled = !chief && !director;
+                if (chief) box.IsChecked = true;
+                if (director) box.IsChecked = false;
+            }
+            permNote.Text = chief ? "Kế toán trưởng (kế toán, phạm vi toàn bộ) luôn có đủ quyền."
+                : director ? "Giám đốc chỉ xem, không có quyền thao tác."
+                : "Không tích ô nào thì tài khoản chỉ xem.";
         }
+        role.SelectionChanged += (_, _) => Sync();
+        all.Unchecked += (_, _) => Sync();
         all.Checked += (_, _) => Sync();
         byProvince.Checked += (_, _) => Sync();
         byBranch.Checked += (_, _) => Sync();
@@ -70,12 +111,13 @@ internal static class UserWindow
                 var allBranches = all.IsChecked == true;
                 var provinceIds = byProvince.IsChecked == true ? provinces.SelectedItems.OfType<Choice>().Select(c => c.Id).ToList() : new List<Guid>();
                 var branchIds = byBranch.IsChecked == true ? branches.SelectedItems.OfType<Choice>().Select(c => c.Id).ToList() : new List<Guid>();
+                var permissions = permBoxes.Where(b => b.IsChecked == true).Select(b => (string)b.Tag).ToList();
                 if (isNew)
                 {
                     var r = await api.PostAsync("/api/admin/users", new
                     {
                         fullName = fullName.Text.Trim(), username = username.Text.Trim(), email = email.Text.Trim(), role = roleValue,
-                        allBranches, branchIds, provinceIds, temporaryPassword = password.Text
+                        allBranches, branchIds, provinceIds, temporaryPassword = password.Text, permissions
                     });
                     if (r.TryGetProperty("recoveryKey", out var rk) && rk.ValueKind == JsonValueKind.String)
                         new RecoveryKeyWindow(rk.GetString()!) { Owner = dlg }.ShowDialog();
@@ -85,7 +127,7 @@ internal static class UserWindow
                     var id = existing!.Value.GetGuid("id");
                     if (email.Text.Trim() != existing.Value.Str("email"))
                         await api.PutAsync($"/api/admin/users/{id}/email", new { email = email.Text.Trim() });
-                    await api.PutAsync($"/api/admin/users/{id}/access", new { role = roleValue, allBranches, branchIds, provinceIds });
+                    await api.PutAsync($"/api/admin/users/{id}/access", new { role = roleValue, allBranches, branchIds, provinceIds, permissions });
                 }
                 dlg.DialogResult = true;
             }
@@ -93,10 +135,13 @@ internal static class UserWindow
         };
 
         var scopePanel = new StackPanel { Children = { all, byProvince, provinces, byBranch, branches } };
+        var permPanel = new StackPanel();
+        foreach (var box in permBoxes) permPanel.Children.Add(box);
+        permPanel.Children.Add(permNote);
         var form = isNew
             ? UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email),
-                ("Mật khẩu tạm (≥ 12 ký tự, chữ hoa, thường, số, ký tự đặc biệt)", password), ("Vai trò", role), ("Phạm vi", scopePanel))
-            : UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email), ("Vai trò", role), ("Phạm vi", scopePanel));
+                ("Mật khẩu tạm (≥ 12 ký tự, chữ hoa, thường, số, ký tự đặc biệt)", password), ("Vai trò", role), ("Phạm vi", scopePanel), ("Quyền thao tác", permPanel))
+            : UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email), ("Vai trò", role), ("Phạm vi", scopePanel), ("Quyền thao tác", permPanel));
         dlg.Content = new StackPanel { Margin = new Thickness(20), Children = { form, error, UiKit.Buttons(ok, cancel) } };
         return dlg.ShowDialog() == true;
     }

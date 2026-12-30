@@ -25,7 +25,10 @@ Yêu cầu:
 
 3. Bắt đầu dùng
    - Tab Đơn vị: Thêm chi nhánh (chọn tỉnh có sẵn hoặc bấm + để tạo tỉnh), thêm tầng, phòng.
-   - Tab Tài sản: Thêm thiết bị, In tem mã vạch. Tab Tài khoản: cấp tài khoản cho kế toán khác theo tỉnh, chi nhánh.
+   - Tab Tài sản: Thêm thiết bị, In tem mã vạch. Tab Tài khoản: cấp tài khoản cho kế toán khác theo tỉnh, chi nhánh,
+     và tích chọn quyền thao tác (tài sản, điều chuyển chi nhánh, điều chuyển nội bộ, nhà cung cấp). Không tích ô nào là chỉ xem.
+   - Mục Điều chuyển nội bộ: chuyển thiết bị giữa các tầng/phòng trong cùng chi nhánh. Lập phiếu, chọn thiết bị,
+     bấm "Thông báo điều chuyển": thiết bị đổi phòng ngay, kế toán của chi nhánh nhận thông báo. In phiếu thông báo để ký.
 
 4. Quên mật khẩu (mã OTP qua email)
    - Kế toán trưởng: tab "Bản quyền và cài đặt", mục "Email gửi mã OTP": nhập hộp thư gửi mã (Gmail: bấm

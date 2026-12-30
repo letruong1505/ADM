@@ -7,6 +7,7 @@ public partial class MainWindow : Window
     private readonly ApiClient _api;
     private readonly bool _isAccountant;
     private readonly bool _isAdmin;
+    private readonly HashSet<string> _perms;
     private Dictionary<Guid, string> _branchCodes = new();
     private OrgData _org = OrgData.Empty;
     private List<Item<Guid>> _suppliers = new();
@@ -30,16 +31,23 @@ public partial class MainWindow : Window
         _myId = user.TryGetProperty("id", out var myId) && myId.TryGetGuid(out var g) ? g : Guid.Empty;
         UserText.Text = $"{user.Str("fullName")} · {(_isAdmin ? "Kế toán trưởng" : Labels.Role(role))}";
 
-        // Chỉ kế toán được ghi; các vai trò khác chỉ xem. API vẫn kiểm tra lại độc lập.
-        NewAssetButton.IsEnabled = _isAccountant;
-        EditAssetButton.IsEnabled = _isAccountant;
-        PlaceAssetButton.IsEnabled = _isAccountant;
-        AddToTransferButton.IsEnabled = _isAccountant;
-        NewTransferButton.IsEnabled = _isAccountant;
+        // Quyền thao tác kế toán trưởng chọn khi tạo tài khoản. Máy chủ bản cũ không gửi quyền: kế toán được đủ quyền.
+        _perms = user.TryGetProperty("permissions", out var perms) && perms.ValueKind == JsonValueKind.Array
+            ? perms.EnumerateArray().Select(p => p.GetString() ?? string.Empty).ToHashSet()
+            : (_isAccountant ? new HashSet<string> { "assets", "transfers", "internal", "suppliers" } : new HashSet<string>());
+
+        // Ẩn bớt nút theo quyền; API vẫn kiểm tra lại độc lập.
+        NewAssetButton.IsEnabled = Can("assets");
+        EditAssetButton.IsEnabled = Can("assets");
+        PlaceAssetButton.IsEnabled = Can("assets");
+        PrintLabelButton.IsEnabled = Can("assets");
+        AddToTransferButton.IsEnabled = Can("transfers") || Can("internal");
+        NewTransferButton.IsEnabled = Can("transfers");
+        TransferScanBox.IsEnabled = Can("transfers");
         foreach (var button in TransferActions.Children.OfType<Button>())
-            button.IsEnabled = _isAccountant;
+            button.IsEnabled = Can("transfers");
         foreach (var button in LineActions.Children.OfType<Button>())
-            button.IsEnabled = _isAccountant;
+            button.IsEnabled = Can("transfers");
 
         BuildExtraTabs();
         Loaded += async (_, _) =>
@@ -49,6 +57,8 @@ public partial class MainWindow : Window
             await RemindEmailSetupAsync();
         };
     }
+
+    private bool Can(string permission) => _perms.Contains(permission);
 
     /// <summary>True khi người dùng bấm Đăng xuất; khi đó vòng lặp đăng nhập quay lại màn hình đăng nhập.</summary>
     public bool LoggedOut { get; private set; }
@@ -66,6 +76,7 @@ public partial class MainWindow : Window
                 .Select(c => new Item<string>(c.Str("code"), $"{c.Str("code")} - {c.Str("name")}")).ToList();
             await LoadAssetsAsync();
             await LoadTransfersAsync();
+            await LoadInternalAsync();
             await LoadNotesAsync();
             await ReloadExtraTabsAsync();
         }
@@ -127,7 +138,8 @@ public partial class MainWindow : Window
     {
         var selected = (TransferGrid.SelectedItem as TransferRow)?.Id;
         var items = await _api.GetAsync("/api/transfers");
-        var rows = items.EnumerateArray().Select(t => new TransferRow(
+        // Phiếu nội bộ có mục riêng "Điều chuyển nội bộ".
+        var rows = items.EnumerateArray().Where(t => t.Str("kind") != "Internal").Select(t => new TransferRow(
             t.GetGuid("id"),
             t.Str("number"),
             Labels.TransferKind(t.Str("kind")),
@@ -216,7 +228,7 @@ public partial class MainWindow : Window
 
     private async void AssetGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (_isAccountant) await EditSelectedAsync();
+        if (Can("assets")) await EditSelectedAsync();
     }
 
     private async Task EditSelectedAsync()

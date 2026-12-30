@@ -240,6 +240,7 @@
             <Style.Triggers>
                 <Trigger Property="Text" Value="Đang dùng"><Setter Property="Foreground" Value="#11803A"/><Setter Property="Background" Value="#DCF5E3"/></Trigger>
                 <Trigger Property="Text" Value="Hoàn tất"><Setter Property="Foreground" Value="#11803A"/><Setter Property="Background" Value="#DCF5E3"/></Trigger>
+                <Trigger Property="Text" Value="Đã thông báo"><Setter Property="Foreground" Value="#11803A"/><Setter Property="Background" Value="#DCF5E3"/></Trigger>
                 <Trigger Property="Text" Value="Đã nhận"><Setter Property="Foreground" Value="#11803A"/><Setter Property="Background" Value="#DCF5E3"/></Trigger>
                 <Trigger Property="Text" Value="Hoạt động"><Setter Property="Foreground" Value="#11803A"/><Setter Property="Background" Value="#DCF5E3"/></Trigger>
                 <Trigger Property="Text" Value="Đang giao dịch"><Setter Property="Foreground" Value="#11803A"/><Setter Property="Background" Value="#DCF5E3"/></Trigger>

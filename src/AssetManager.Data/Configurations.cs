@@ -172,6 +172,7 @@ internal sealed class TransferLineConfiguration : IEntityTypeConfiguration<Trans
         b.HasOne(x => x.Asset).WithMany().HasForeignKey("AssetId").OnDelete(DeleteBehavior.Restrict);
         b.Property(x => x.Result).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.Note).HasMaxLength(500);
+        b.Property(x => x.FromDepartmentId);
     }
 }
 
@@ -199,6 +200,10 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         b.Property<string>("_branchIdsCsv").HasColumnName("BranchIds").HasMaxLength(4000);
         b.Ignore(x => x.ProvinceIds);
         b.Property<string>("_provinceIdsCsv").HasColumnName("ProvinceIds").HasMaxLength(4000).HasDefaultValue(string.Empty);
+        // Quyền thao tác; null là tài khoản cũ, dùng quyền mặc định theo vai trò.
+        b.Ignore(x => x.Permissions);
+        b.Ignore(x => x.IsChiefAccountant);
+        b.Property<string?>("_permissionsCsv").HasColumnName("Permissions").HasMaxLength(400);
     }
 }
 

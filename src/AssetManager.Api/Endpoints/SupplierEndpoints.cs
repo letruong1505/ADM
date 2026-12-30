@@ -21,7 +21,7 @@ public static class SupplierEndpoints
             db.Suppliers.Add(supplier);
             await db.SaveChangesAsync();
             return Results.Ok(Views.SupplierView(supplier));
-        }).RequireAuthorization(Policies.AssetWrite);
+        }).RequireAuthorization(Policies.SupplierWrite);
 
         app.MapPut("/api/suppliers/{id:guid}", async (Guid id, SupplierRequest req, AppDbContext db) =>
         {
@@ -31,6 +31,6 @@ public static class SupplierEndpoints
             supplier.SetActive(req.IsActive);
             await db.SaveChangesAsync();
             return Results.Ok(Views.SupplierView(supplier));
-        }).RequireAuthorization(Policies.AssetWrite);
+        }).RequireAuthorization(Policies.SupplierWrite);
     }
 }

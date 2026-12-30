@@ -41,6 +41,9 @@ public partial class MainWindow
     private void BuildExtraTabs()
     {
         Tabs.Items.Insert(0, BuildOrgTab());
+        // Điều chuyển nội bộ đứng ngay sau Điều chuyển.
+        var transferTab = Tabs.Items.OfType<TabItem>().First(t => (t.Header as string) == "Điều chuyển");
+        Tabs.Items.Insert(Tabs.Items.IndexOf(transferTab) + 1, BuildInternalTab());
         Tabs.Items.Add(BuildSupplierTab());
         Tabs.Items.Add(BuildAlertTab());
         if (_isAdmin) Tabs.Items.Add(BuildUserTab());
@@ -71,7 +74,7 @@ public partial class MainWindow
         var remove = UiKit.Button("Xóa vị trí");
         foreach (var b in new[] { addBranch, editBranch, addFloor, addRoom, rename, remove }) b.Margin = new Thickness(0, 0, 8, 0);
         addBranch.IsEnabled = editBranch.IsEnabled = _isAdmin;
-        addFloor.IsEnabled = addRoom.IsEnabled = rename.IsEnabled = remove.IsEnabled = _isAccountant;
+        addFloor.IsEnabled = addRoom.IsEnabled = rename.IsEnabled = remove.IsEnabled = Can("assets");
 
         addBranch.Click += async (_, _) => await EditBranchAsync(null);
         editBranch.Click += async (_, _) =>
@@ -137,7 +140,7 @@ public partial class MainWindow
         var scanRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
         scanRow.Children.Add(new TextBlock { Text = "Quét mã để gán vào vị trí đang chọn:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         scanRow.Children.Add(_orgScan);
-        _orgScan.IsEnabled = _isAccountant;
+        _orgScan.IsEnabled = Can("assets");
         DockPanel.SetDock(_orgInfo, Dock.Top);
         DockPanel.SetDock(scanRow, Dock.Top);
         right.Children.Add(_orgInfo);
@@ -312,7 +315,7 @@ public partial class MainWindow
         var add = UiKit.Button("Thêm nhà cung cấp");
         var edit = UiKit.Button("Sửa");
         add.Margin = edit.Margin = new Thickness(0, 0, 8, 0);
-        add.IsEnabled = edit.IsEnabled = _isAccountant;
+        add.IsEnabled = edit.IsEnabled = Can("suppliers");
         add.Click += async (_, _) => { if (SupplierWindow.Edit(this, _api, null)) await ReloadAllAsync(); };
         edit.Click += async (_, _) =>
         {
@@ -321,7 +324,7 @@ public partial class MainWindow
         };
         _supplierGrid.MouseDoubleClick += async (_, _) =>
         {
-            if (_isAccountant && _supplierGrid.SelectedItem is SupplierRow row && SupplierWindow.Edit(this, _api, row)) await ReloadAllAsync();
+            if (Can("suppliers") && _supplierGrid.SelectedItem is SupplierRow row && SupplierWindow.Edit(this, _api, row)) await ReloadAllAsync();
         };
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8), Children = { add, edit } };
         var root = new DockPanel { Margin = new Thickness(8) };
@@ -391,6 +394,7 @@ public partial class MainWindow
         _userGrid.Columns.Add(Col("Họ tên", "FullName", 180));
         _userGrid.Columns.Add(Col("Vai trò", "Role", 140));
         _userGrid.Columns.Add(StarCol("Phạm vi", "Scope"));
+        _userGrid.Columns.Add(Col("Quyền thao tác", "Permissions", 230));
         _userGrid.Columns.Add(Col("Email", "Email", 170));
         _userGrid.Columns.Add(StatusCol("Trạng thái", "Status", 150));
         var add = UiKit.Button("Thêm tài khoản");
@@ -462,8 +466,15 @@ public partial class MainWindow
             var active = u.TryGetProperty("isActive", out var ia) && ia.ValueKind == JsonValueKind.True;
             var must = u.TryGetProperty("mustChangePassword", out var m) && m.ValueKind == JsonValueKind.True;
             var role = u.Str("role") == "Accountant" && all ? "Kế toán trưởng" : Labels.Role(u.Str("role"));
+            var perms = u.TryGetProperty("permissions", out var pe) && pe.ValueKind == JsonValueKind.Array
+                ? pe.EnumerateArray().Select(x => x.GetString() switch
+                {
+                    "assets" => "Tài sản", "transfers" => "Điều chuyển", "internal" => "Nội bộ", "suppliers" => "Nhà cung cấp", var o => o
+                }).ToList()
+                : new List<string?>();
             return new UserRow(u.GetGuid("id"), u.Str("username"), u.Str("fullName"), u.Str("email"), role, scope,
-                !active ? "Đã khóa" : must ? "Chờ đổi mật khẩu" : "Hoạt động", active, u.Clone());
+                !active ? "Đã khóa" : must ? "Chờ đổi mật khẩu" : "Hoạt động", active, u.Clone(),
+                perms.Count == 0 ? "Chỉ xem" : perms.Count == 4 ? "Đủ quyền" : string.Join(", ", perms));
         }).ToList();
         // Kế toán trưởng vừa sửa email của chính mình: cập nhật để mục Email gửi mã OTP hiện đúng.
         if ((_userGrid.ItemsSource as List<UserRow>)?.FirstOrDefault(r => r.Id == _myId) is { } mine)

@@ -6,8 +6,9 @@ public sealed record SetupRequest(string FullName, string Username, string Email
 public sealed record LoginRequest(string Username, string Password);
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 public sealed record RecoverAdminRequest(string Username, string RecoveryKey, string NewPassword);
-public sealed record CreateUserRequest(string FullName, string Username, string? Email, UserRole Role, bool AllBranches, List<Guid>? BranchIds, string TemporaryPassword, List<Guid>? ProvinceIds = null);
-public sealed record UpdateAccessRequest(UserRole Role, bool AllBranches, List<Guid>? BranchIds, List<Guid>? ProvinceIds = null);
+/// <summary>Permissions null (phần mềm bản cũ gửi lên): giữ quyền mặc định theo vai trò.</summary>
+public sealed record CreateUserRequest(string FullName, string Username, string? Email, UserRole Role, bool AllBranches, List<Guid>? BranchIds, string TemporaryPassword, List<Guid>? ProvinceIds = null, List<string>? Permissions = null);
+public sealed record UpdateAccessRequest(UserRole Role, bool AllBranches, List<Guid>? BranchIds, List<Guid>? ProvinceIds = null, List<string>? Permissions = null);
 public sealed record TemporaryPasswordRequest(string TemporaryPassword);
 public sealed record CreateBranchRequest(string Code, string Name, Guid? ProvinceId = null, string? Address = null, string? ManagerName = null);
 public sealed record UpdateBranchRequest(string Name, Guid? ProvinceId, string? Address, string? ManagerName);
@@ -37,7 +38,7 @@ public static class Views
     public static object UserView(UserAccount u) => new
     {
         u.Id, u.Username, u.FullName, u.Email, u.Role, u.AllBranches,
-        branchIds = u.BranchIds, provinceIds = u.ProvinceIds, u.IsActive, u.MustChangePassword
+        branchIds = u.BranchIds, provinceIds = u.ProvinceIds, u.IsActive, u.MustChangePassword, permissions = u.Permissions
     };
 
     public static object AssetView(Asset a)
@@ -63,6 +64,6 @@ public static class Views
     {
         t.Id, t.Number, t.Kind, t.Status, t.FromBranchId, t.ToBranchId, t.ToDepartmentId,
         t.Reason, t.EffectiveDate, t.DispatchedOn, t.CompletedOn, t.CreatedBy,
-        lines = t.Lines.Select(l => new { assetId = l.Asset.Id, assetCode = l.Asset.Code, result = l.Result, l.Note })
+        lines = t.Lines.Select(l => new { assetId = l.Asset.Id, assetCode = l.Asset.Code, assetName = l.Asset.Name, result = l.Result, l.Note, l.FromDepartmentId })
     };
 }

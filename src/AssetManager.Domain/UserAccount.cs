@@ -30,6 +30,9 @@ public sealed class UserAccount
     private string _branchIdsCsv = string.Empty;
     private string _provinceIdsCsv = string.Empty;
 
+    /// <summary>Null: tài khoản cũ, dùng quyền mặc định theo vai trò. Chuỗi rỗng: không có quyền thao tác.</summary>
+    private string? _permissionsCsv;
+
     private UserAccount()
     {
         Username = string.Empty;
@@ -77,6 +80,35 @@ public sealed class UserAccount
     public IReadOnlyList<Guid> ProvinceIds => _provinceIdsCsv.Length == 0
         ? Array.Empty<Guid>()
         : _provinceIdsCsv.Split(',').Select(Guid.Parse).ToList();
+
+    /// <summary>Kế toán trưởng: kế toán có phạm vi toàn bộ, quản trị tài khoản, đơn vị, bản quyền.</summary>
+    public bool IsChiefAccountant => Role == UserRole.Accountant && AllBranches;
+
+    /// <summary>Quyền thao tác hiệu lực. Kế toán trưởng luôn đủ quyền; giám đốc chỉ xem.</summary>
+    public IReadOnlyList<string> Permissions
+    {
+        get
+        {
+            if (IsChiefAccountant) return Domain.Permissions.All.Select(p => p.Code).ToList();
+            if (Role == UserRole.Director) return Array.Empty<string>();
+            if (_permissionsCsv is null) return Domain.Permissions.DefaultFor(Role);
+            return _permissionsCsv.Length == 0 ? Array.Empty<string>() : _permissionsCsv.Split(',');
+        }
+    }
+
+    public bool HasPermission(string code) => Permissions.Contains(code);
+
+    /// <summary>Chọn quyền thao tác. Giám đốc chỉ xem nên không nhận quyền nào.</summary>
+    public void SetPermissions(IEnumerable<string> codes)
+    {
+        var list = codes.Select(c => c.Trim()).Where(c => c.Length > 0).Distinct().ToList();
+        var unknown = list.FirstOrDefault(c => !Domain.Permissions.IsKnown(c));
+        if (unknown is not null)
+            throw new DomainRuleException($"Quyền không hợp lệ: {unknown}.");
+        if (Role == UserRole.Director && list.Count > 0)
+            throw new DomainRuleException("Giám đốc chỉ xem, không nhận quyền thao tác.");
+        _permissionsCsv = string.Join(",", Domain.Permissions.All.Select(p => p.Code).Where(list.Contains));
+    }
 
     /// <summary>Kiểm tra theo danh sách chi nhánh được giao trực tiếp (không tính tỉnh).</summary>
     public bool CanAccessBranch(Guid branchId) => AllBranches || BranchIds.Contains(branchId);

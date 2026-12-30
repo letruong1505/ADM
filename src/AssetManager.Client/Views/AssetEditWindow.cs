@@ -42,7 +42,7 @@ public sealed class AssetEditWindow : Window
         _api = api;
         _org = org;
         _existing = existing;
-        Title = existing is null ? "Thêm thiết bị" : "Sửa chi tiết thiết bị";
+        Title = existing is null ? "Thêm tài sản" : "Sửa chi tiết tài sản";
         Width = 620;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;

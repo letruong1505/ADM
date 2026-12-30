@@ -50,6 +50,7 @@ public partial class MainWindow
         if (_isAdmin) Tabs.Items.Add(BuildUserTab());
         Tabs.Items.Add(new TabItem { Header = "Cài đặt", Tag = "\uE713", Content = new ScrollViewer { Content = _settingsPanel } });
         Tabs.Items.Add(new TabItem { Header = "Thông tin bản quyền", Tag = "\uEB95", Content = new ScrollViewer { Content = _licensePanel } });
+        Tabs.Items.Add(BuildGuideTab());
         // Vận hành đứng ngay dưới Tài sản.
         var assetTab = Tabs.Items.OfType<TabItem>().First(t => (t.Header as string) == "Tài sản");
         Tabs.Items.Insert(Tabs.Items.IndexOf(assetTab) + 1, BuildOperationsTab());

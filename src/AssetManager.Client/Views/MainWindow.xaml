@@ -11,7 +11,7 @@
                         <TextBlock Text="Quét mã / tìm:" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBox x:Name="ScanBox" Width="220" Margin="0,0,12,0" KeyDown="ScanBox_KeyDown" TextChanged="ScanBox_TextChanged"
                                  ToolTip="Đặt con trỏ vào đây rồi bắn súng mã vạch, hoặc gõ mã, tên, serial"/>
-                        <Button x:Name="NewAssetButton" Content="+ Thêm thiết bị" Click="NewAsset_Click" Style="{StaticResource AccentButton}"/>
+                        <Button x:Name="NewAssetButton" Content="+ Thêm tài sản" Click="NewAsset_Click" Style="{StaticResource AccentButton}"/>
                         <Button x:Name="EditAssetButton" Content="Sửa chi tiết" Click="EditAsset_Click"/>
                         <Button x:Name="PlaceAssetButton" Content="Gán tầng/phòng" Click="PlaceAsset_Click"/>
                         <Button x:Name="PrintLabelButton" Content="In tem mã vạch" Click="PrintLabels_Click" Style="{StaticResource GreenButton}"/>

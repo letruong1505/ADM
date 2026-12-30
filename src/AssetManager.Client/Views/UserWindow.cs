@@ -141,7 +141,7 @@ internal static class UserWindow
         permPanel.Children.Add(permNote);
         var form = isNew
             ? UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email),
-                ("Mật khẩu tạm (≥ 12 ký tự, chữ hoa, thường, số, ký tự đặc biệt)", password), ("Vai trò", role), ("Phạm vi", scopePanel), ("Quyền thao tác", permPanel))
+                ("Mật khẩu tạm (≥ 8 ký tự, chữ hoa, thường, số, ký tự đặc biệt)", password), ("Vai trò", role), ("Phạm vi", scopePanel), ("Quyền thao tác", permPanel))
             : UiKit.Form(("Họ tên", fullName), ("Tên đăng nhập", username), ("Email (nhận mã OTP khi quên mật khẩu)", email), ("Vai trò", role), ("Phạm vi", scopePanel), ("Quyền thao tác", permPanel));
         dlg.Content = new StackPanel { Margin = new Thickness(20), Children = { form, error, UiKit.Buttons(ok, cancel) } };
         return dlg.ShowDialog() == true;

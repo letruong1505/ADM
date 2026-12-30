@@ -15,7 +15,7 @@ Yêu cầu:
    - Máy chủ không có Internet: dùng bộ cài đầy đủ AssetManager-Setup-DayDu-x.y.z.exe (kèm sẵn SQL, khoảng 370 MB).
    - Mở "Quản lý tài sản" trên màn hình. Ô Máy chủ để localhost, Cổng 5000.
    - Đăng nhập lần đầu: tên admin, mật khẩu Admin. Phần mềm bắt đổi mật khẩu ngay
-     (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt) và hiện mã khôi phục một lần: ghi lại.
+     (ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt) và hiện mã khôi phục một lần: ghi lại.
 
 2. Cài máy trạm (máy kế toán khác trong cùng mạng LAN)
    - Chạy cùng bộ cài, chọn kiểu "Máy trạm: chỉ cài phần mềm".

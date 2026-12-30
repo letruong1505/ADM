@@ -18,7 +18,15 @@ public partial class LoginWindow : Window
         HostBox.Text = saved.Host;
         PortBox.Text = saved.Port.ToString(CultureInfo.InvariantCulture);
         VersionText.Text = "Phiên bản " + Updater.CurrentVersion;
-        Loaded += (_, _) => (string.IsNullOrEmpty(UsernameBox.Text) ? UsernameBox : (Control)PasswordBox).Focus();
+        // Ghi nhớ mật khẩu: điền sẵn tên và mật khẩu đã lưu cho máy chủ này.
+        if (SavedLogin.Load(saved.BaseUrl) is { } remembered)
+        {
+            UsernameBox.Text = remembered.Username;
+            PasswordBox.Password = remembered.Password;
+            RememberBox.IsChecked = remembered.Password.Length > 0;
+        }
+        Loaded += (_, _) => (string.IsNullOrEmpty(UsernameBox.Text) ? UsernameBox
+            : string.IsNullOrEmpty(PasswordBox.Password) ? PasswordBox : (Control)LoginButton).Focus();
     }
 
     /// <summary>Kết nối tới máy chủ đã đăng nhập thành công.</summary>
@@ -28,6 +36,14 @@ public partial class LoginWindow : Window
     public string ServerVersion { get; private set; } = string.Empty;
 
     public bool MustChangePassword { get; private set; }
+
+    /// <summary>Người dùng tích "Ghi nhớ mật khẩu".</summary>
+    public bool RememberPassword => RememberBox.IsChecked == true;
+
+    /// <summary>Máy chủ (http://IP:cổng) đã đăng nhập, dùng làm khóa ghi nhớ mật khẩu.</summary>
+    public string ServerUrl => _apiUrl ?? string.Empty;
+
+    public string Username { get; private set; } = string.Empty;
 
     /// <summary>Mật khẩu vừa nhập, dùng làm mật khẩu hiện tại khi buộc đổi mật khẩu.</summary>
     public string CurrentPassword { get; private set; } = string.Empty;
@@ -97,7 +113,15 @@ public partial class LoginWindow : Window
             c.Api.Token = result.Str("token");
             MustChangePassword = result.GetProperty("mustChangePassword").GetBoolean();
             CurrentPassword = password;
+            Username = UsernameBox.Text.Trim();
             User = result.GetProperty("user").Clone();
+            // Phải đổi mật khẩu thì chưa lưu mật khẩu này; lưu mật khẩu mới sau khi đổi xong.
+            if (RememberPassword && !MustChangePassword)
+                SavedLogin.Save(c.Settings.BaseUrl, Username, password);
+            else if (RememberPassword)
+                SavedLogin.Save(c.Settings.BaseUrl, Username, null);
+            else
+                SavedLogin.Forget(c.Settings.BaseUrl, Username);
             DialogResult = true;
         }
         catch (ApiException ex)

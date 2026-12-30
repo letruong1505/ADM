@@ -7,6 +7,9 @@ public partial class ChangePasswordWindow : Window
     private readonly ApiClient _api;
     private readonly string _currentPassword;
 
+    /// <summary>Mật khẩu mới đã đổi thành công.</summary>
+    public string NewPassword { get; private set; } = string.Empty;
+
     public ChangePasswordWindow(ApiClient api, string currentPassword)
     {
         InitializeComponent();
@@ -35,6 +38,7 @@ public partial class ChangePasswordWindow : Window
             if (result.ValueKind == JsonValueKind.Object &&
                 result.TryGetProperty("recoveryKey", out var key) && key.ValueKind == JsonValueKind.String)
                 new RecoveryKeyWindow(key.GetString()!) { Owner = this }.ShowDialog();
+            NewPassword = NewBox.Password;
             DialogResult = true;
         }
         catch (ApiException ex)

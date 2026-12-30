@@ -49,6 +49,8 @@ public partial class App : Application
                     api.Token = null;
                     continue;
                 }
+                if (login.RememberPassword)
+                    SavedLogin.UpdatePassword(login.ServerUrl, login.Username, change.NewPassword);
             }
 
             var main = new MainWindow(api, login.User, login.ServerVersion);

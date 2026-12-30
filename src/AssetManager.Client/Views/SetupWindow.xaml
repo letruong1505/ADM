@@ -11,7 +11,7 @@
         <TextBox x:Name="UsernameBox" Margin="0,0,0,8"/>
         <TextBlock Text="Email"/>
         <TextBox x:Name="EmailBox" Margin="0,0,0,8"/>
-        <TextBlock Text="Mật khẩu (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)" TextWrapping="Wrap"/>
+        <TextBlock Text="Mật khẩu (ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)" TextWrapping="Wrap"/>
         <PasswordBox x:Name="PasswordBox" Margin="0,0,0,8"/>
         <TextBlock Text="Nhập lại mật khẩu"/>
         <PasswordBox x:Name="ConfirmBox" Margin="0,0,0,8"/>

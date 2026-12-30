@@ -418,7 +418,7 @@ public partial class MainWindow
         reset.Click += async (_, _) =>
         {
             if (_userGrid.SelectedItem is not UserRow u) { ShowError("Chọn một tài khoản."); return; }
-            var pwd = PromptWindow.Ask(this, "Đặt lại mật khẩu", $"Mật khẩu tạm cho {u.Username} (ít nhất 12 ký tự, có chữ hoa, chữ thường, số, ký tự đặc biệt). Người dùng phải đổi ở lần đăng nhập tới:");
+            var pwd = PromptWindow.Ask(this, "Đặt lại mật khẩu", $"Mật khẩu tạm cho {u.Username} (ít nhất 8 ký tự, có chữ hoa, chữ thường, số, ký tự đặc biệt). Người dùng phải đổi ở lần đăng nhập tới:");
             if (pwd is null) return;
             await RunUsers(async () => await _api.PostAsync($"/api/admin/users/{u.Id}/reset-password", new { temporaryPassword = pwd }));
         };

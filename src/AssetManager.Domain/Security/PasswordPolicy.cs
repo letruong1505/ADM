@@ -1,9 +1,9 @@
 namespace AssetManager.Domain.Security;
 
-/// <summary>Chính sách mật khẩu: tối thiểu 12 ký tự, đủ 4 nhóm ký tự.</summary>
+/// <summary>Chính sách mật khẩu: tối thiểu 8 ký tự, đủ 4 nhóm ký tự.</summary>
 public static class PasswordPolicy
 {
-    public const int MinLength = 12;
+    public const int MinLength = 8;
 
     /// <summary>Trả về danh sách tiêu chí chưa đạt. Danh sách rỗng nghĩa là mật khẩu hợp lệ.</summary>
     public static IReadOnlyList<string> Validate(string? password)

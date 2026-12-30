@@ -72,7 +72,7 @@ public sealed class RecoverWindow : Window
                 userRow,
                 _otpPanel,
                 _keyPanel,
-                new TextBlock { Text = "Mật khẩu mới (ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) },
+                new TextBlock { Text = "Mật khẩu mới (ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt)", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) },
                 _newPassword,
                 new TextBlock { Text = "Nhập lại mật khẩu mới", Margin = new Thickness(0, 0, 0, 4) },
                 _confirm,

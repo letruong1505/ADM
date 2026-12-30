@@ -127,8 +127,10 @@
         <SolidColorBrush x:Key="SidebarTextBrush" Color="#0C3B5E"/>
         <SolidColorBrush x:Key="SidebarMutedBrush" Color="#4F7A99"/>
         <SolidColorBrush x:Key="SeaBrush" Color="#1A8BD0"/>
+        <!-- Mục menu. Foreground của TabItem để màu chữ tối vì nội dung trang (nhãn, tiêu đề) thừa hưởng màu này;
+             màu chữ trên menu chỉ đặt cho biểu tượng và tên mục bên trong khuôn mẫu. -->
         <Style x:Key="SideNavItem" TargetType="TabItem">
-            <Setter Property="Foreground" Value="#24506F"/>
+            <Setter Property="Foreground" Value="#1C2230"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -137,8 +139,9 @@
                         <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="12,10" Margin="0,2">
                             <DockPanel>
                                 <TextBlock x:Name="Icon" DockPanel.Dock="Left" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets"
-                                           FontSize="16" Width="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" TextBlock.FontWeight="SemiBold">
+                                           FontSize="16" Width="20" Margin="0,0,10,0" VerticalAlignment="Center" Foreground="#24506F"/>
+                                <ContentPresenter x:Name="Header" ContentSource="Header" VerticalAlignment="Center"
+                                                  TextBlock.FontWeight="SemiBold" TextElement.Foreground="#24506F">
                                     <ContentPresenter.Resources>
                                         <!-- Tên mục luôn một dòng; cột menu đủ rộng cho "Thông tin bản quyền", "Điều chuyển nội bộ". -->
                                         <Style TargetType="TextBlock">
@@ -152,11 +155,13 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#C6E4F6"/>
-                                <Setter Property="Foreground" Value="#0C3B5E"/>
+                                <Setter TargetName="Icon" Property="Foreground" Value="#0C3B5E"/>
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="#0C3B5E"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource SeaBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Icon" Property="Foreground" Value="White"/>
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

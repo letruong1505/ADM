@@ -2,7 +2,7 @@ using AssetManager.Client.Services;
 
 namespace AssetManager.Client.Tests;
 
-public class TextSearchTests
+public class VietSearchTests
 {
     [Theory]
     [InlineData("máy lạnh", "Điều hòa âm trần 36.000 BTU")]
@@ -13,13 +13,13 @@ public class TextSearchTests
     [InlineData("tivi", "TV Samsung 65 inch")]
     [InlineData("loa  sub", "Loa sub 18 inch")]
     public void Matches_name_with_or_without_accents_and_other_names(string query, string name) =>
-        Assert.True(TextSearch.Matches(query, "DL-25-00007", name));
+        Assert.True(VietSearch.Matches(query, "DL-25-00007", name));
 
     [Fact]
     public void Does_not_match_unrelated_or_empty()
     {
-        Assert.False(TextSearch.Matches("máy lạnh", "AT-26-00001", "Loa sub 18 inch"));
-        Assert.True(TextSearch.Matches("", "x"));
-        Assert.True(TextSearch.Matches("dl-25", "DL-25-00007", "Điều hòa"));
+        Assert.False(VietSearch.Matches("máy lạnh", "AT-26-00001", "Loa sub 18 inch"));
+        Assert.True(VietSearch.Matches("", "x"));
+        Assert.True(VietSearch.Matches("dl-25", "DL-25-00007", "Điều hòa"));
     }
 }

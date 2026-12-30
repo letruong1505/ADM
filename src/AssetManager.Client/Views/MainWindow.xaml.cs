@@ -122,7 +122,7 @@ public partial class MainWindow : Window
         // Tìm không dấu, theo mã, tên, nhóm, loại, serial, phòng; "máy lạnh" ra cả "điều hòa".
         var rows = string.IsNullOrEmpty(q)
             ? _allAssets
-            : _allAssets.Where(r => TextSearch.Matches(q, r.Code, r.Name, r.Serial, r.Location, r.Category, r.Kind, r.Branch)).ToList();
+            : _allAssets.Where(r => VietSearch.Matches(q, r.Code, r.Name, r.Serial, r.Location, r.Category, r.Kind, r.Branch)).ToList();
         AssetGrid.ItemsSource = rows;
         AssetSummary.Text = $"{rows.Count} / {_allAssets.Count} thiết bị";
         var vi = CultureInfo.GetCultureInfo("vi-VN");

@@ -7,7 +7,7 @@ namespace AssetManager.Client.Services;
 /// Tìm kiếm tiếng Việt: không phân biệt hoa thường, có dấu hay không dấu ("may lanh" ra "Máy lạnh"),
 /// và hiểu một số tên gọi khác nhau của cùng thiết bị ("máy lạnh" ra cả "điều hòa").
 /// </summary>
-public static class TextSearch
+public static class VietSearch
 {
     // Các nhóm tên gọi cùng một loại thiết bị (viết không dấu, chữ thường).
     private static readonly string[][] Synonyms =

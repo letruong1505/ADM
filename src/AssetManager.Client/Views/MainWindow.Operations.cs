@@ -183,7 +183,7 @@ public partial class MainWindow
         var status = (_opsStatus.SelectedItem as Item<string>)?.Value ?? "";
         var rows = _opsRows.Where(r =>
             (kind.Length == 0 || r.RawKind == kind) && (status.Length == 0 || r.RawStatus == status) &&
-            TextSearch.Matches(q, r.Number, r.Code, r.Name, r.Parts, r.Supplier, r.Description, r.Detail, r.ReportedBy)).ToList();
+            VietSearch.Matches(q, r.Number, r.Code, r.Name, r.Parts, r.Supplier, r.Description, r.Detail, r.ReportedBy)).ToList();
         _opsGrid.ItemsSource = rows;
         _opsSummary.Text = $"{rows.Count} / {_opsRows.Count} phiếu · Chi phí các dòng đang lọc: {rows.Sum(r => r.CostValue).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"))} đồng";
     }
@@ -229,7 +229,7 @@ public partial class MainWindow
         void Refresh()
         {
             var keep = (list.SelectedItem as Item<Guid>)?.Value;
-            var rows = _allAssets.Where(a => TextSearch.Matches(search.Text, a.Code, a.Name, a.Location, a.Serial, a.Category, a.Branch)).ToList();
+            var rows = _allAssets.Where(a => VietSearch.Matches(search.Text, a.Code, a.Name, a.Location, a.Serial, a.Category, a.Branch)).ToList();
             var items = rows.Take(200).Select(a => new Item<Guid>(a.Id,
                 $"{a.Code} · {a.Name} · {a.Branch}{(a.Location.Length > 0 ? " · " + a.Location : "")}")).ToList();
             list.ItemsSource = items;

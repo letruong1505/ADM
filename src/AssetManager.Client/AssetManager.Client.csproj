@@ -9,7 +9,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>AssetManager.Client</RootNamespace>
     <AssemblyName>AssetManager</AssemblyName>
-    <Version>1.5.4</Version>
+    <Version>1.5.5</Version>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
     <Product>Quản lý tài sản</Product>
   </PropertyGroup>
@@ -19,6 +19,11 @@
     <Resource Include="Fonts\*.ttf" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <!-- Hướng dẫn 3D: trang HTML và thư viện three.js (MIT) nhúng trong exe, ghép lại khi mở, chạy không cần Internet. -->
+    <EmbeddedResource Include="Guide3D\guide.html" LogicalName="AssetManager.Guide3D.guide.html" />
+    <EmbeddedResource Include="Guide3D\three.min.js" LogicalName="AssetManager.Guide3D.three.min.js" />
+    <None Include="Guide3D\THREE-LICENSE.txt" />
   </ItemGroup>
 
   <ItemGroup>

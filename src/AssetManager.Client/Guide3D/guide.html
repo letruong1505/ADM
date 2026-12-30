@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn sử dụng 3D - Quản lý tài sản</title>
+<style>
+  :root { --sea:#1A8BD0; --navy:#0C3B5E; --amber:#F2A93B; --ink:#1C2230; --muted:#6B7280; --page:#F4F2EE; --line:#E3DED4; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--page); color:var(--ink);
+    font-family:'Segoe UI','Be Vietnam Pro',Arial,sans-serif; -webkit-user-select:none; user-select:none; }
+  #wrap { display:flex; height:100%; }
+  #stage { position:relative; flex:1; min-width:0; background:radial-gradient(ellipse at 50% 35%, #F3F9FD 0%, #DCEBF5 70%, #CFE2EF 100%); }
+  #stage canvas { display:block; width:100%; height:100%; cursor:grab; }
+  #stage canvas:active { cursor:grabbing; }
+  #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .tag { position:absolute; transform:translate(-50%,-100%); white-space:nowrap; font-size:12.5px; font-weight:600;
+    padding:4px 10px; border-radius:8px; background:rgba(255,255,255,.94); color:var(--navy);
+    box-shadow:0 2px 8px rgba(12,59,94,.18); border:1px solid #CFE3F1; transition:opacity .25s; }
+  .tag.room { background:rgba(12,59,94,.82); color:#fff; border-color:transparent; font-weight:600; font-size:12px; }
+  .tag.sea { background:var(--sea); color:#fff; border-color:transparent; }
+  .tag.amber { background:var(--amber); color:var(--ink); border-color:transparent; }
+  .tag.red { background:#C62828; color:#fff; border-color:transparent; }
+  .tag.green { background:#15803D; color:#fff; border-color:transparent; }
+  .tag.big { font-size:14px; padding:6px 12px; }
+  .tag::after { content:""; position:absolute; left:50%; bottom:-5px; margin-left:-5px; border:5px solid transparent; border-bottom:0; border-top-color:inherit; }
+  .tag.room::after, .tag.sea::after, .tag.amber::after, .tag.red::after, .tag.green::after { border-top-color:inherit; }
+  #hint { position:absolute; left:16px; bottom:14px; font-size:12px; color:#4F7A99; background:rgba(255,255,255,.7);
+    padding:5px 10px; border-radius:8px; }
+  #side { width:400px; flex:none; background:#fff; border-left:1px solid var(--line); display:flex; flex-direction:column; }
+  #side header { padding:20px 22px 10px; }
+  #side header .k { font-size:12px; color:var(--muted); letter-spacing:.3px; text-transform:uppercase; font-weight:600; }
+  #side header h1 { margin:4px 0 0; font-size:22px; color:var(--navy); }
+  #steps { display:flex; flex-wrap:wrap; gap:6px; padding:6px 22px 12px; border-bottom:1px solid var(--line); }
+  #steps button { width:32px; height:32px; border-radius:16px; border:1px solid #CFE3F1; background:#fff; color:var(--navy);
+    font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; }
+  #steps button:hover { background:#E6F3FB; }
+  #steps button.on { background:var(--sea); color:#fff; border-color:var(--sea); }
+  #steps button.done { background:#DDF0FB; }
+  #body { flex:1; overflow:auto; padding:18px 22px; }
+  #body .n { color:var(--sea); font-weight:700; font-size:13px; }
+  #body h2 { margin:2px 0 12px; font-size:20px; color:var(--ink); line-height:1.3; }
+  #body p { margin:0 0 10px; font-size:14.5px; line-height:1.6; color:#2B3445; }
+  #body ol { margin:0 0 10px; padding-left:20px; font-size:14.5px; line-height:1.6; color:#2B3445; }
+  #body li { margin-bottom:6px; }
+  #body b.btn { display:inline-block; padding:0 7px; border-radius:6px; background:#F1EEE8; border:1px solid #D9D3C7; font-weight:600; font-size:13px; color:var(--ink); }
+  #body b.btn.pri { background:var(--amber); border-color:#D98F1F; }
+  #body b.btn.grn { background:#15803D; border-color:#15803D; color:#fff; }
+  #body .tip { margin-top:12px; padding:10px 12px; border-radius:10px; background:#EAF6FD; color:var(--navy); font-size:13.5px; line-height:1.5; }
+  #nav { display:flex; gap:8px; align-items:center; padding:14px 22px 18px; border-top:1px solid var(--line); }
+  #nav button { font-family:inherit; font-weight:600; font-size:14px; padding:9px 16px; border-radius:8px; cursor:pointer;
+    border:1px solid #D9D3C7; background:#F1EEE8; color:var(--ink); }
+  #nav button:hover { background:#E7E2D8; }
+  #nav #next { background:var(--sea); border-color:var(--sea); color:#fff; }
+  #nav #next:hover { background:#1479B6; }
+  #nav #auto.on { background:var(--navy); border-color:var(--navy); color:#fff; }
+  #nav .sp { flex:1; }
+  #count { font-size:13px; color:var(--muted); }
+  #nogl { display:none; position:absolute; inset:0; align-items:center; justify-content:center; text-align:center; padding:40px; color:var(--navy); font-size:15px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <div id="labels"></div>
+    <div id="hint">Kéo chuột để xoay · Lăn chuột để phóng to, thu nhỏ</div>
+    <div id="nogl">Máy này chưa hiển thị được hình 3D.<br>Anh chị xem nội dung từng bước ở cột bên phải.</div>
+  </div>
+  <aside id="side">
+    <header><div class="k">Hướng dẫn sử dụng 3D</div><h1>Quản lý tài sản Bar, KTV</h1></header>
+    <div id="steps"></div>
+    <div id="body"></div>
+    <div id="nav">
+      <button id="prev">◀ Trước</button>
+      <button id="next">Tiếp ▶</button>
+      <span class="sp"></span>
+      <span id="count"></span>
+      <button id="auto" title="Tự chuyển bước sau mỗi 12 giây">Tự chạy</button>
+    </div>
+  </aside>
+</div>
+<!--THREE-->
+<script>
+(function () {
+'use strict';
+var stage = document.getElementById('stage');
+var labelsEl = document.getElementById('labels');
+if (typeof THREE === 'undefined') { document.getElementById('nogl').style.display = 'flex'; }
+
+// ---------------------------------------------------------------- Nội dung các bước
+var B = function (t, c) { return '<b class="btn' + (c ? ' ' + c : '') + '">' + t + '</b>'; };
+var STEPS = [
+  { title: 'Tạo chi nhánh, tầng và phòng',
+    html: '<p>Mỗi quán là một <b>chi nhánh</b>, chia theo <b>tầng</b> và <b>phòng</b>. Phần mềm quản lý tài sản đến từng phòng.</p>' +
+      '<ol><li>Vào mục <b>Đơn vị</b>.</li><li>Bấm ' + B('Thêm chi nhánh', 'pri') + ', chọn tỉnh có sẵn hoặc bấm <b>+</b> để tạo tỉnh mới.</li>' +
+      '<li>Chọn chi nhánh, thêm <b>tầng</b> rồi thêm <b>phòng</b> cho từng tầng: sảnh, quầy bar, kho, phòng VIP.</li></ol>' +
+      '<div class="tip">Kế toán trưởng thấy mọi chi nhánh. Kế toán chi nhánh chỉ thấy chi nhánh được giao.</div>' },
+  { title: 'Thêm tài sản vào từng phòng',
+    html: '<ol><li>Vào mục <b>Tài sản</b>, bấm ' + B('+ Thêm tài sản', 'pri') + '.</li>' +
+      '<li>Nhập tên, nhóm, chi nhánh, <b>tầng/phòng</b>, nguyên giá, thời gian khấu hao, bảo hành, nhà cung cấp.</li>' +
+      '<li>Để trống ô Mã: phần mềm tự đánh mã theo nhóm, ví dụ <b>AT-26-00001</b>.</li></ol>' +
+      '<div class="tip">Ô số liệu đầu trang cho biết tổng thiết bị, nguyên giá, giá trị còn lại, số đang chuyển và đang sửa.</div>' },
+  { title: 'In tem và quét mã vạch',
+    html: '<ol><li>Chọn thiết bị, bấm ' + B('In tem mã vạch', 'grn') + ' rồi dán tem lên thiết bị.</li>' +
+      '<li>Khi kiểm tra, đặt con trỏ vào ô <b>Quét mã / tìm</b> và bắn súng quét mã: phần mềm chọn đúng thiết bị.</li>' +
+      '<li>Gõ tên cũng được, có dấu hay không dấu. Gõ <b>"máy lạnh"</b> ra cả thiết bị tên "điều hòa".</li></ol>' },
+  { title: 'Tạo phiếu sửa chữa',
+    html: '<ol><li>Vào mục <b>Vận hành</b>, bấm ' + B('+ Tạo phiếu sửa chữa', 'pri') + '. Gõ tên thiết bị rồi chọn trong danh sách.</li>' +
+      '<li>Ghi người báo hỏng, tình trạng hỏng, <b>nội dung chi tiết</b>, linh kiện, đơn vị sửa, chi phí. Số phiếu <b>SC-năm-số</b> tự đánh.</li>' +
+      '<li>Mang đi sửa thì tích <b>Tạm ngừng dùng</b>: thiết bị chuyển sang Đang sửa.</li>' +
+      '<li>Sửa xong, chọn phiếu và bấm ' + B('Hoàn tất phiếu đang chọn', 'grn') + '. Bấm ' + B('In phiếu') + ' để in A4 lấy chữ ký.</li></ol>' },
+  { title: 'Điều chuyển nội bộ giữa các phòng',
+    html: '<p>Dùng khi chuyển thiết bị sang phòng khác trong <b>cùng chi nhánh</b>.</p>' +
+      '<ol><li>Vào mục <b>Điều chuyển nội bộ</b>, lập phiếu, chọn phòng đến.</li><li>Chọn hoặc quét mã thiết bị cho vào phiếu.</li>' +
+      '<li>Bấm ' + B('Thông báo điều chuyển', 'grn') + ': thiết bị đổi phòng ngay, kế toán của chi nhánh nhận thông báo.</li>' +
+      '<li>Bấm ' + B('In phiếu thông báo') + ' để ký và dán.</li></ol>' },
+  { title: 'Điều chuyển giữa các chi nhánh',
+    html: '<ol><li>Vào mục <b>Điều chuyển</b>, bấm ' + B('+ Tạo phiếu', 'pri') + ', chọn chi nhánh đi và chi nhánh đến.</li>' +
+      '<li>Quét mã các thiết bị cho vào phiếu.</li>' +
+      '<li>Phiếu đi qua các bước ' + B('Gửi duyệt') + ' ' + B('Xuất kho') + ' ' + B('Đã đến') + ' ' + B('Hoàn tất') + '.</li>' +
+      '<li>Bên nhận quét mã từng thiết bị để xác nhận đã nhận đủ.</li></ol>' },
+  { title: 'Cảnh báo khấu hao và bảo hành',
+    html: '<p>Mục <b>Cảnh báo</b> tự liệt kê việc cần để ý:</p>' +
+      '<ol><li><b>Sắp hết bảo hành</b>: nên kiểm tra máy trước khi hết hạn.</li><li><b>Sắp hết hoặc đã hết khấu hao</b>: cân nhắc thay mới.</li>' +
+      '<li><b>Phiếu chuyển quá hạn</b>: thiết bị đi lâu chưa đến nơi.</li></ol>' +
+      '<div class="tip">Số ngày báo trước đặt ở mục <b>Cài đặt</b>, phần Ngưỡng cảnh báo.</div>' },
+  { title: 'Tài khoản và phân quyền',
+    html: '<ol><li>Kế toán trưởng vào mục <b>Tài khoản</b>, cấp tài khoản cho kế toán khác theo tỉnh hoặc chi nhánh.</li>' +
+      '<li>Tích quyền thao tác: tài sản, điều chuyển chi nhánh, điều chuyển nội bộ, nhà cung cấp, vận hành. Không tích ô nào là chỉ xem.</li>' +
+      '<li>Mật khẩu ít nhất 8 ký tự. Quên mật khẩu thì bấm <b>Quên mật khẩu?</b> ở màn đăng nhập để nhận mã qua email.</li></ol>' +
+      '<div class="tip">Màn đăng nhập có ô <b>Ghi nhớ mật khẩu</b>. Máy dùng chung nhiều người thì không nên tích.</div>' },
+  { title: 'Sẵn sàng sử dụng',
+    html: '<p>Vậy là xong các bước chính. Thứ tự nên làm:</p>' +
+      '<ol><li><b>Đơn vị</b>: chi nhánh, tầng, phòng.</li><li><b>Tài sản</b>: thêm thiết bị, in tem.</li><li><b>Tài khoản</b>: cấp cho kế toán.</li>' +
+      '<li><b>Cài đặt</b>: email gửi mã quên mật khẩu, ngưỡng cảnh báo.</li></ol>' +
+      '<div class="tip">Cần hỗ trợ: Zalo 0968.646.853, email hotro@namlinh.com.vn, từ 8:00 đến 18:00.</div>' }
+];
+
+// ---------------------------------------------------------------- Khung bên phải
+var stepsEl = document.getElementById('steps'), bodyEl = document.getElementById('body'), countEl = document.getElementById('count');
+var autoBtn = document.getElementById('auto'), current = -1, autoOn = false, autoTimer = 0;
+STEPS.forEach(function (s, i) {
+  var b = document.createElement('button');
+  b.textContent = i + 1; b.title = s.title;
+  b.onclick = function () { go(i, true); };
+  stepsEl.appendChild(b);
+});
+document.getElementById('prev').onclick = function () { go(Math.max(0, current - 1), true); };
+document.getElementById('next').onclick = function () { go((current + 1) % STEPS.length, true); };
+autoBtn.onclick = function () { autoOn = !autoOn; autoBtn.classList.toggle('on', autoOn); autoBtn.textContent = autoOn ? 'Đang tự chạy' : 'Tự chạy'; autoTimer = 0; };
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go((current + 1) % STEPS.length, true);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(Math.max(0, current - 1), true);
+});
+
+function renderPanel() {
+  var s = STEPS[current];
+  bodyEl.innerHTML = '<div class="n">Bước ' + (current + 1) + '</div><h2>' + s.title + '</h2>' + s.html;
+  bodyEl.scrollTop = 0;
+  Array.prototype.forEach.call(stepsEl.children, function (b, i) { b.className = i === current ? 'on' : (i < current ? 'done' : ''); });
+  countEl.textContent = (current + 1) + ' / ' + STEPS.length;
+}
+
+if (typeof THREE === 'undefined') { current = 0; renderPanel(); window.go = function () {}; return; }
+
+// ---------------------------------------------------------------- Cảnh 3D
+var renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+} catch (e) {
+  document.getElementById('nogl').style.display = 'flex';
+  function goText(i) { current = i; renderPanel(); }
+  window.go = goText; go = goText; goText(0); return;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+stage.insertBefore(renderer.domElement, labelsEl);
+
+var scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xCFE2EF, 80, 150);
+var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
+
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xAFC6D8, 0.6));
+var sun = new THREE.DirectionalLight(0xFFF4E6, 0.95);
+sun.position.set(22, 34, 26);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+var sc = sun.shadow.camera; sc.left = -30; sc.right = 45; sc.top = 30; sc.bottom = -25; sc.near = 1; sc.far = 100;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+var fill = new THREE.DirectionalLight(0xDDEFFF, 0.25); fill.position.set(20, 10, -10); scene.add(fill);
+
+function mat(color, opts) {
+  var o = { color: color, roughness: 0.75, metalness: 0.05 };
+  for (var k in opts) o[k] = opts[k];
+  return new THREE.MeshStandardMaterial(o);
+}
+function box(w, h, d, m, x, y, z, parent) {
+  var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+  (parent || scene).add(mesh); return mesh;
+}
+function cyl(rt, rb, h, m, x, y, z, parent, seg) {
+  var mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 24), m);
+  mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+  (parent || scene).add(mesh); return mesh;
+}
+
+// Mặt đất, đường
+var ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), mat(0xD3E3EE, { roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.31; ground.receiveShadow = true; scene.add(ground);
+var road = new THREE.Mesh(new THREE.PlaneGeometry(60, 4.2), mat(0xB8C4CE, { roughness: 1 }));
+road.rotation.x = -Math.PI / 2; road.position.set(18, -0.29, 9.5); road.receiveShadow = true; scene.add(road);
+for (var dx = -10; dx < 48; dx += 3) {
+  var dash = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.16), mat(0xFFFFFF, { roughness: 1 }));
+  dash.rotation.x = -Math.PI / 2; dash.position.set(dx, -0.28, 9.5); scene.add(dash);
+}
+
+// ---------------------------------------------------------------- Tòa nhà chi nhánh HC01
+var FLOOR_H = 3.2, W = 16, D = 10;
+var building = new THREE.Group(); scene.add(building);
+var floors = [];
+var slabMat = mat(0xE6E0D5), edgeMat = mat(0x2F4B66, { roughness: 0.5 }), wallMat = mat(0xBFDDF0, { transparent: true, opacity: 0.6 });
+var glassMat = mat(0xA9D6F2, { transparent: true, opacity: 0.22, roughness: 0.1 });
+var carpet = [0xC9B48F, 0x9FC3DD, 0xC1A9D3, 0xA9CDB0, 0xDDB98F, 0xA8BBE0];
+var ROOMS = [
+  [{ name: 'Sảnh', x0: -8, x1: 0 }, { name: 'Quầy bar', x0: 0, x1: 5 }, { name: 'Kho', x0: 5, x1: 8 }],
+  [{ name: 'VIP 3', x0: -8, x1: 0 }, { name: 'VIP 4', x0: 0, x1: 8 }],
+  [{ name: 'VIP 1', x0: -8, x1: 0 }, { name: 'Phòng hát 5', x0: 0, x1: 8 }]
+];
+var roomTags = [];
+for (var f = 0; f < 3; f++) {
+  var g = new THREE.Group(); g.userData.baseY = f * FLOOR_H; g.position.y = g.userData.baseY; building.add(g);
+  box(W + 0.4, 0.3, D + 0.4, slabMat, 0, -0.15, 0, g);
+  box(W + 0.4, 0.3, 0.1, edgeMat, 0, -0.15, D / 2 + 0.22, g);
+  box(0.1, 0.3, D + 0.4, edgeMat, W / 2 + 0.22, -0.15, 0, g);
+  // tường sau và tường trái (cắt mở phía trước để nhìn vào trong)
+  box(W, FLOOR_H - 0.3, 0.12, wallMat, 0, FLOOR_H / 2 - 0.15, -D / 2, g);
+  box(0.12, FLOOR_H - 0.3, D, wallMat, -W / 2, FLOOR_H / 2 - 0.15, 0, g);
+  ROOMS[f].forEach(function (r, i) {
+    var w = r.x1 - r.x0, cx = (r.x0 + r.x1) / 2;
+    var c = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.25, D - 0.5), mat(carpet[(f * 2 + i) % carpet.length], { roughness: 1 }));
+    c.rotation.x = -Math.PI / 2; c.position.set(cx, 0.012, 0); c.receiveShadow = true; g.add(c);
+    if (i > 0) box(0.08, FLOOR_H - 0.6, D - 0.6, glassMat, r.x0, (FLOOR_H - 0.6) / 2, -0.1, g);
+    roomTags.push({ text: 'Tầng ' + (f + 1) + ' · ' + r.name, cls: 'room', obj: g, local: new THREE.Vector3(cx, 2.55, -D / 2 + 1.2) });
+  });
+  floors.push(g);
+}
+// mái
+var roof = box(W + 0.6, 0.35, D + 0.6, mat(0x0C3B5E), 0, 3 * FLOOR_H - 0.15, 0, building);
+roof.userData.baseY = roof.position.y;
+// biển tên
+var sign = makeSign('HC01 · Bar, KTV Hải Châu', 6.4, 0.9);
+sign.position.set(0, 3 * FLOOR_H + 0.75, D / 2 + 0.31); building.add(sign);
+
+function makeSign(text, w, h) {
+  var cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w);
+  var cx = cv.getContext('2d');
+  cx.fillStyle = '#1A8BD0'; roundRect(cx, 0, 0, cv.width, cv.height, 40); cx.fill();
+  cx.fillStyle = '#fff'; cx.font = '600 ' + Math.round(cv.height * 0.5) + 'px "Segoe UI","Be Vietnam Pro",Arial';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, cv.width / 2, cv.height / 2 + 2);
+  var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+// ---------------------------------------------------------------- Chi nhánh ST02 (nhỏ, bên phải)
+var branch2 = new THREE.Group(); branch2.position.set(34, 0, 0); scene.add(branch2);
+for (var f2 = 0; f2 < 2; f2++) {
+  box(10.4, 0.3, 8.4, slabMat, 0, f2 * FLOOR_H - 0.15, 0, branch2);
+  box(10, FLOOR_H - 0.3, 0.12, wallMat, 0, f2 * FLOOR_H + FLOOR_H / 2 - 0.15, -4, branch2);
+  box(0.12, FLOOR_H - 0.3, 8, wallMat, -5, f2 * FLOOR_H + FLOOR_H / 2 - 0.15, 0, branch2);
+  var c2 = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 7.6), mat(carpet[(f2 + 3) % carpet.length], { roughness: 1 }));
+  c2.rotation.x = -Math.PI / 2; c2.position.set(0, f2 * FLOOR_H + 0.012, 0); branch2.add(c2);
+}
+box(10.6, 0.35, 8.6, mat(0x0C3B5E), 0, 2 * FLOOR_H - 0.15, 0, branch2);
+var sign2 = makeSign('ST02 · Sơn Trà', 4.6, 0.85); sign2.position.set(0, 2 * FLOOR_H + 0.7, 4.31); branch2.add(sign2);
+for (var k2 = 0; k2 < 2; k2++) { buildSpeaker(branch2, -3 + k2 * 6, FLOOR_H, -3.2); buildSofa(branch2, 0, FLOOR_H, -1.5, 0x3E7CB1); }
+
+// ---------------------------------------------------------------- Thiết bị
+var devices = {};
+function addDevice(id, group, floorIdx, x, y, z, info) {
+  group.userData.floor = floorIdx;
+  group.userData.home = new THREE.Vector3(x, y, z);
+  group.position.set(x, y, z);
+  floors[floorIdx].add(group);
+  group.userData.info = info;
+  devices[id] = group;
+  return group;
+}
+function buildSpeaker(parent, x, y, z) {
+  var g = new THREE.Group();
+  box(0.6, 1.15, 0.55, mat(0x2B3140, { roughness: 0.6 }), 0, 0.58, 0, g);
+  var cone = cyl(0.2, 0.2, 0.05, mat(0x11151D, { roughness: 0.4 }), 0, 0.72, 0.28, g); cone.rotation.x = Math.PI / 2;
+  var tw = cyl(0.08, 0.08, 0.05, mat(0x11151D), 0, 1.0, 0.28, g); tw.rotation.x = Math.PI / 2;
+  if (parent) { g.position.set(x, y, z); parent.add(g); }
+  return g;
+}
+function buildTV() {
+  var g = new THREE.Group();
+  box(2.3, 1.3, 0.08, mat(0x11151D, { roughness: 0.3 }), 0, 0, 0, g);
+  var scr = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 1.17), new THREE.MeshStandardMaterial({ color: 0x1A8BD0, emissive: 0x1A5F94, emissiveIntensity: 0.65, roughness: 0.2 }));
+  scr.position.z = 0.045; g.add(scr); g.userData.screen = scr;
+  return g;
+}
+function buildAC() {
+  var g = new THREE.Group();
+  var body = box(1.5, 0.38, 0.32, mat(0xFFFFFF, { roughness: 0.35 }), 0, 0, 0, g);
+  box(1.3, 0.05, 0.02, mat(0xCFD8E0), 0, -0.12, 0.17, g);
+  var led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22C55E }));
+  led.position.set(0.6, 0.05, 0.17); g.add(led);
+  g.userData.body = body; g.userData.led = led;
+  return g;
+}
+function buildSofa(parent, x, y, z, color) {
+  var g = new THREE.Group(), m = mat(color || 0x8B5E3C, { roughness: 0.9 });
+  box(3.4, 0.45, 1.0, m, 0, 0.23, 0, g); box(3.4, 0.6, 0.25, m, 0, 0.75, -0.38, g);
+  box(0.25, 0.55, 1.0, m, -1.6, 0.5, 0, g); box(0.25, 0.55, 1.0, m, 1.6, 0.5, 0, g);
+  if (parent) { g.position.set(x, y, z); parent.add(g); }
+  return g;
+}
+function buildTable() {
+  var g = new THREE.Group();
+  cyl(0.65, 0.65, 0.06, mat(0x3B2A20, { roughness: 0.5 }), 0, 0.5, 0, g);
+  cyl(0.08, 0.12, 0.5, mat(0x2B3140), 0, 0.25, 0, g);
+  return g;
+}
+function buildBar() {
+  var g = new THREE.Group();
+  box(4.2, 1.1, 0.8, mat(0xB7793A, { roughness: 0.55 }), 0, 0.55, 0, g);
+  box(4.4, 0.08, 1.0, mat(0x2B3140, { roughness: 0.3 }), 0, 1.14, 0, g);
+  for (var i = 0; i < 4; i++) { cyl(0.22, 0.22, 0.06, mat(0x1C2230), -1.5 + i, 0.75, 0.85, g); cyl(0.04, 0.04, 0.72, mat(0x8A94A3), -1.5 + i, 0.36, 0.85, g); }
+  return g;
+}
+function buildIceMachine() {
+  var g = new THREE.Group();
+  box(0.9, 1.5, 0.8, mat(0xDDE3EA, { metalness: 0.4, roughness: 0.3 }), 0, 0.75, 0, g);
+  box(0.7, 0.35, 0.02, mat(0x8A94A3), 0, 1.15, 0.41, g);
+  return g;
+}
+function buildMicStand() {
+  var g = new THREE.Group();
+  cyl(0.02, 0.02, 1.4, mat(0x2B3140), 0, 0.7, 0, g);
+  cyl(0.25, 0.25, 0.03, mat(0x2B3140), 0, 0.02, 0, g);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), mat(0x9AA4B2, { metalness: 0.6, roughness: 0.3 }));
+  head.position.y = 1.45; head.castShadow = true; g.add(head);
+  return g;
+}
+
+// Tầng 1
+addDevice('bar', buildBar(), 0, 2.5, 0, -2.6, { code: 'QB-26-00001', name: 'Quầy bar gỗ' });
+addDevice('ice', buildIceMachine(), 0, 6.5, 0, -3.6, { code: 'QB-26-00003', name: 'Máy làm đá 120 kg/ngày' });
+addDevice('sofaL', buildSofa(null, 0, 0, 0, 0x7A8F9E), 0, -4.5, 0, -2.8, { code: 'NT-26-00010', name: 'Sofa sảnh' });
+addDevice('tableL', buildTable(), 0, -4.5, 0, -0.9, { code: 'NT-26-00011', name: 'Bàn tròn' });
+// Tầng 2: VIP 3, VIP 4
+addDevice('spk3a', buildSpeaker(), 1, -7.1, 0, -3.8, { code: 'AT-26-00001', name: 'Loa sub 18 inch' });
+addDevice('spk3b', buildSpeaker(), 1, -0.9, 0, -3.8, { code: 'AT-26-00002', name: 'Loa full' });
+addDevice('tv3', buildTV(), 1, -4, 1.75, -4.85, { code: 'HA-25-00003', name: 'Tivi 75 inch' });
+addDevice('ac3', buildAC(), 1, -4, 2.6, -4.75, { code: 'DL-25-00007', name: 'Điều hòa âm trần 36.000 BTU' });
+addDevice('sofa3', buildSofa(null, 0, 0, 0, 0x8B5E3C), 1, -4, 0, -0.6, { code: 'NT-26-00012', name: 'Sofa da góc L' });
+addDevice('table3', buildTable(), 1, -4, 0, -2.3, { code: 'NT-26-00013', name: 'Bàn kính' });
+addDevice('mic3', buildMicStand(), 1, -6.4, 0, -2.0, { code: 'AT-26-00004', name: 'Micro không dây' });
+addDevice('spk4a', buildSpeaker(), 1, 1.0, 0, -3.8, { code: 'AT-26-00005', name: 'Loa full' });
+addDevice('spk4b', buildSpeaker(), 1, 7.1, 0, -3.8, { code: 'AT-26-00006', name: 'Loa full' });
+addDevice('tv4', buildTV(), 1, 4, 1.75, -4.85, { code: 'HA-26-00001', name: 'Tivi 65 inch' });
+addDevice('ac4', buildAC(), 1, 4, 2.6, -4.75, { code: 'DL-25-00008', name: 'Điều hòa âm trần' });
+addDevice('sofa4', buildSofa(null, 0, 0, 0, 0x2F6E9E), 1, 4, 0, -0.6, { code: 'NT-26-00014', name: 'Sofa nỉ' });
+// Tầng 3: VIP 1, Phòng hát 5
+addDevice('spk1a', buildSpeaker(), 2, -7.1, 0, -3.8, { code: 'AT-25-00011', name: 'Loa full' });
+addDevice('ac1', buildAC(), 2, -4, 2.6, -4.75, { code: 'DL-24-00011', name: 'Máy lạnh Daikin' });
+addDevice('sofa1', buildSofa(null, 0, 0, 0, 0x5B3A6E), 2, -4, 0, -0.6, { code: 'NT-25-00002', name: 'Sofa nhung' });
+addDevice('spk5a', buildSpeaker(), 2, 1.0, 0, -3.8, { code: 'AT-25-00012', name: 'Loa full' });
+addDevice('tv5', buildTV(), 2, 4, 1.75, -4.85, { code: 'HA-24-00002', name: 'Tivi 55 inch' });
+addDevice('sofa5', buildSofa(null, 0, 0, 0, 0x3E7C5A), 2, 4, 0, -0.6, { code: 'NT-24-00007', name: 'Sofa da' });
+
+// ---------------------------------------------------------------- Đạo cụ cho từng bước
+// Tem mã vạch
+function barcodeTexture(code) {
+  var cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; var c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 512, 256); c.fillStyle = '#000';
+  var seed = 7, x = 30;
+  while (x < 480) { seed = (seed * 9301 + 49297) % 233280; var w = 2 + (seed % 5); if ((seed >> 3) % 2) c.fillRect(x, 24, w, 150); x += w + 2; }
+  c.font = '600 44px "Segoe UI","Be Vietnam Pro",Arial'; c.textAlign = 'center'; c.fillText(code, 256, 226);
+  var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+}
+var label = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22), new THREE.MeshBasicMaterial({ map: barcodeTexture('AT-26-00001') }));
+label.position.set(0, 0.32, 0.281); label.visible = false; devices.spk3a.add(label);
+// Súng quét và tia quét
+var scanner = new THREE.Group();
+box(0.16, 0.22, 0.42, mat(0xF2A93B, { roughness: 0.4 }), 0, 0, 0, scanner);
+box(0.12, 0.34, 0.14, mat(0x2B3140), 0, -0.22, -0.12, scanner);
+var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), new THREE.MeshBasicMaterial({ color: 0xFF2D2D, transparent: true, opacity: 0.9 }));
+scene.add(beam); beam.visible = false; scanner.visible = false; scene.add(scanner);
+// Xe tải
+var truck = new THREE.Group();
+box(1.8, 1.4, 1.7, mat(0x1A8BD0, { roughness: 0.4 }), 1.7, 0.95, 0, truck);
+box(2.9, 1.8, 1.8, mat(0xF6F4F0), -0.7, 1.15, 0, truck);
+box(0.05, 0.6, 1.2, mat(0xA9D6F2, { roughness: 0.1 }), 2.62, 1.25, 0, truck);
+[[1.6, 0.85], [1.6, -0.85], [-1.4, 0.85], [-1.4, -0.85]].forEach(function (p) { var w = cyl(0.32, 0.32, 0.25, mat(0x1C2230), p[0], 0.32, p[1], truck, 16); w.rotation.x = Math.PI / 2; });
+var cargo = buildIceMachine(); cargo.scale.setScalar(0.8); cargo.position.set(-0.7, 2.05, 0); truck.add(cargo);
+truck.position.set(-14, -0.28, 9.5); truck.visible = false; scene.add(truck);
+// Đường cong điều chuyển nội bộ
+var arcLine = null;
+// Người dùng (phân quyền)
+function person(color) {
+  var g = new THREE.Group();
+  cyl(0.22, 0.3, 0.9, mat(color, { roughness: 0.6 }), 0, 0.45, 0, g);
+  var h = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), mat(0xF1C9A5, { roughness: 0.8 })); h.position.y = 1.12; h.castShadow = true; g.add(h);
+  return g;
+}
+var chief = person(0x1A8BD0); chief.position.set(2, 3 * FLOOR_H + 0.05, 1.5); chief.visible = false; scene.add(chief);
+var acc2 = person(0xF2A93B); acc2.position.set(36, 2 * FLOOR_H + 0.05, 1.5); acc2.visible = false; scene.add(acc2);
+var acc1 = person(0x15803D); acc1.position.set(-3, 0.05, 2.5); acc1.visible = false; scene.add(acc1);
+var links = [];
+function dashedLine(a, b, color, lift) {
+  var mid = a.clone().add(b).multiplyScalar(0.5); mid.y += lift || 4;
+  var curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  var geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(60));
+  var line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: color, dashSize: 0.45, gapSize: 0.3, transparent: true, opacity: 0.9 }));
+  line.computeLineDistances(); scene.add(line); return { line: line, curve: curve };
+}
+// Chuông cảnh báo (vòng phát sáng)
+function ring(color) {
+  var m = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 40), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.visible = false; return m;
+}
+var ringA = ring(0xF2A93B), ringR = ring(0xE53935), ringR2 = ring(0xE53935);
+devices.spk5a.add(ringA); ringA.position.y = 0.03;
+devices.tv5.add(ringR); ringR.rotation.x = 0; ringR.position.z = 0.1; ringR.scale.setScalar(1.6);
+devices.spk1a.add(ringR2); ringR2.position.y = 0.03;
+
+// ---------------------------------------------------------------- Nhãn chữ (HTML) gắn theo vị trí 3D
+var tags = [];
+function addTag(text, cls, obj, local) {
+  var el = document.createElement('div'); el.className = 'tag ' + (cls || ''); el.innerHTML = text; labelsEl.appendChild(el);
+  var t = { el: el, obj: obj, local: local || new THREE.Vector3() }; tags.push(t); return t;
+}
+function clearTags() { tags.forEach(function (t) { t.el.remove(); }); tags = []; }
+var tmpV = new THREE.Vector3();
+function updateTags() {
+  var w = stage.clientWidth, h = stage.clientHeight;
+  tags.forEach(function (t) {
+    tmpV.copy(t.local); if (t.obj) t.obj.localToWorld(tmpV);
+    var visible = !t.obj || isShown(t.obj);
+    tmpV.project(camera);
+    if (!visible || tmpV.z > 1) { t.el.style.opacity = 0; return; }
+    t.el.style.opacity = 1;
+    t.el.style.left = ((tmpV.x + 1) / 2 * w) + 'px'; t.el.style.top = ((1 - tmpV.y) / 2 * h) + 'px';
+  });
+}
+function isShown(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+
+// ---------------------------------------------------------------- Máy quay: kéo xoay, lăn phóng to, bay giữa các bước
+var cam = { theta: 0.5, phi: 1.12, dist: 38, target: new THREE.Vector3(2, 4.5, 0) };
+var camGoal = null, camFrom = null, camT = 1, userOffset = { theta: 0, phi: 0, zoom: 1 }, idle = 0;
+function setGoal(g) {
+  camFrom = { theta: cam.theta, phi: cam.phi, dist: cam.dist, target: cam.target.clone() };
+  camGoal = { theta: g[0], phi: g[1], dist: g[2], target: new THREE.Vector3(g[3], g[4], g[5]) };
+  camT = 0; userOffset = { theta: 0, phi: 0, zoom: 1 };
+}
+function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+var dragging = false, lastX = 0, lastY = 0;
+renderer.domElement.addEventListener('mousedown', function (e) { dragging = true; lastX = e.clientX; lastY = e.clientY; idle = 0; });
+window.addEventListener('mouseup', function () { dragging = false; });
+window.addEventListener('mousemove', function (e) {
+  if (!dragging) return;
+  userOffset.theta -= (e.clientX - lastX) * 0.006;
+  userOffset.phi = Math.max(-0.6, Math.min(0.45, userOffset.phi - (e.clientY - lastY) * 0.005));
+  lastX = e.clientX; lastY = e.clientY; idle = 0;
+});
+renderer.domElement.addEventListener('wheel', function (e) {
+  e.preventDefault(); idle = 0;
+  userOffset.zoom = Math.max(0.45, Math.min(1.9, userOffset.zoom * (e.deltaY > 0 ? 1.1 : 0.9)));
+}, { passive: false });
+function updateCamera(dt) {
+  if (camGoal && camT < 1) {
+    camT = Math.min(1, camT + dt / 1.6); var k = ease(camT);
+    cam.theta = camFrom.theta + (camGoal.theta - camFrom.theta) * k;
+    cam.phi = camFrom.phi + (camGoal.phi - camFrom.phi) * k;
+    cam.dist = camFrom.dist + (camGoal.dist - camFrom.dist) * k;
+    cam.target.lerpVectors(camFrom.target, camGoal.target, k);
+  }
+  idle += dt;
+  var sway = idle > 4 ? Math.sin((idle - 4) * 0.25) * 0.12 : 0;
+  var th = cam.theta + userOffset.theta + sway, ph = Math.max(0.25, Math.min(1.45, cam.phi + userOffset.phi)), d = cam.dist * userOffset.zoom;
+  camera.position.set(cam.target.x + d * Math.sin(ph) * Math.sin(th), cam.target.y + d * Math.cos(ph), cam.target.z + d * Math.sin(ph) * Math.cos(th));
+  camera.lookAt(cam.target);
+}
+
+// ---------------------------------------------------------------- Trạng thái mặc định, mỗi bước dựng lại từ đây
+function resetScene() {
+  clearTags();
+  floors.forEach(function (g) { g.visible = true; g.position.y = g.userData.baseY; g.scale.set(1, 1, 1); });
+  roof.visible = true; sign.visible = true;
+  Object.keys(devices).forEach(function (id) {
+    var d = devices[id]; d.visible = true; d.position.copy(d.userData.home); d.scale.set(1, 1, 1); d.rotation.set(0, 0, 0);
+    if (d.parent !== floors[d.userData.floor]) floors[d.userData.floor].add(d);
+  });
+  setACColor(devices.ac3, 0xFFFFFF, 0x22C55E);
+  label.visible = false; scanner.visible = false; beam.visible = false; truck.visible = false;
+  ringA.visible = ringR.visible = ringR2.visible = false;
+  chief.visible = acc1.visible = acc2.visible = false;
+  if (arcLine) { scene.remove(arcLine.line); arcLine = null; }
+  links.forEach(function (l) { scene.remove(l.line); }); links = [];
+}
+function hideRoof() { roof.visible = false; sign.visible = false; }
+function setACColor(ac, body, led) { ac.userData.body.material = mat(body, { roughness: 0.35 }); ac.userData.led.material.color.setHex(led); }
+
+var stepTime = 0, update = null;
+var SCENES = [
+  // 1. Chi nhánh, tầng, phòng: các tầng mọc lên lần lượt
+  function () {
+    setGoal([0.5, 1.12, 38, 2, 4.5, 0]);
+    Object.keys(devices).forEach(function (id) { devices[id].visible = false; });
+    roomTags.forEach(function (r) { addTag(r.text, 'room', r.obj, r.local); });
+    addTag('Chi nhánh HC01 · Đà Nẵng', 'sea big', building, new THREE.Vector3(0, 3 * FLOOR_H + 2.4, 3));
+    update = function (t) {
+      floors.forEach(function (g, i) {
+        var k = Math.max(0, Math.min(1, (t - 0.3 - i * 0.7) / 0.8)), e = ease(k);
+        g.position.y = g.userData.baseY - (1 - e) * 6; g.scale.y = 0.2 + 0.8 * e; g.visible = k > 0;
+      });
+      var kr = Math.max(0, Math.min(1, (t - 2.4) / 0.6)); roof.visible = kr > 0; sign.visible = kr > 0.5;
+    };
+  },
+  // 2. Thêm tài sản: thiết bị rơi vào từng phòng
+  function () {
+    setGoal([0.32, 1.4, 24, -1.5, 4.6, -1]); hideRoof();
+    var ids = Object.keys(devices);
+    ids.forEach(function (id, i) { devices[id].userData.delay = 0.3 + i * 0.12; });
+    addTag('+ Thêm tài sản', 'amber big', floors[1], new THREE.Vector3(2.5, 2.4, 2.5));
+    ['spk3a', 'tv3', 'ac3', 'sofa3'].forEach(function (id) {
+      var d = devices[id]; addTag(d.userData.info.code + ' · ' + d.userData.info.name, '', d, new THREE.Vector3(0, id === 'sofa3' ? 1.2 : 1.35, 0));
+    });
+    update = function (t) {
+      ids.forEach(function (id) {
+        var d = devices[id], k = Math.max(0, Math.min(1, (t - d.userData.delay) / 0.55));
+        d.visible = k > 0; var b = k < 1 ? 1 - Math.pow(1 - k, 3) : 1;
+        d.position.y = d.userData.home.y + (1 - b) * 3.2; var s = 0.6 + 0.4 * b; d.scale.set(s, s, s);
+      });
+    };
+  },
+  // 3. Tem mã vạch và súng quét
+  function () {
+    setGoal([0.38, 1.36, 7.5, -6.3, 4.1, -3.0]); hideRoof();
+    label.visible = true; scanner.visible = true;
+    var tg = null;
+    update = function (t) {
+      var spk = devices.spk3a, p = new THREE.Vector3(); spk.localToWorld(p.set(0, 0.32, 0.29));
+      var cycle = t % 4, aim = new THREE.Vector3(p.x + 0.9, p.y + 0.55, p.z + 2.2);
+      scanner.position.copy(aim); scanner.lookAt(p);
+      var on = cycle > 1.2 && cycle < 2.4;
+      beam.visible = on;
+      if (on) {
+        var dir = p.clone().sub(aim), len = dir.length();
+        beam.scale.set(1, len, 1); beam.position.copy(aim).add(p).multiplyScalar(0.5);
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+        beam.material.opacity = 0.5 + 0.5 * Math.abs(Math.sin(t * 30));
+      }
+      if (cycle > 1.6 && !tg) tg = addTag('Bíp! AT-26-00001 · Loa sub 18 inch · Tầng 2 / VIP 3', 'green big', spk, new THREE.Vector3(0, 1.65, 0));
+      if (cycle < 1.0 && tg) { tg.el.remove(); tags.splice(tags.indexOf(tg), 1); tg = null; }
+    };
+  },
+  // 4. Phiếu sửa chữa: điều hòa báo hỏng → đang sửa → hoàn tất
+  function () {
+    setGoal([0.22, 1.52, 8.5, -4, 4.7, -3.4]); hideRoof();
+    var ac = devices.ac3, tg = addTag('', '', ac, new THREE.Vector3(0, 0.55, 0)), phase = -1;
+    update = function (t) {
+      var c = t % 9, p = c < 3 ? 0 : (c < 6.5 ? 1 : 2);
+      if (p !== phase) {
+        phase = p;
+        if (p === 0) { tg.el.className = 'tag red big'; tg.el.innerHTML = 'Báo hỏng: không lạnh, chảy nước'; setACColor(ac, 0xFFFFFF, 0xEF4444); }
+        if (p === 1) { tg.el.className = 'tag amber big'; tg.el.innerHTML = 'Phiếu SC-2026-0042 · Đang sửa'; setACColor(ac, 0xFDE68A, 0xF59E0B); }
+        if (p === 2) { tg.el.className = 'tag green big'; tg.el.innerHTML = 'Hoàn tất · 1.500.000 đồng'; setACColor(ac, 0xFFFFFF, 0x22C55E); }
+      }
+      ac.position.z = ac.userData.home.z + (p === 1 ? 0.35 + Math.sin(t * 6) * 0.03 : 0);
+      ac.userData.led.scale.setScalar(p === 0 ? 1 + Math.abs(Math.sin(t * 8)) * 1.5 : 1);
+    };
+  },
+  // 5. Điều chuyển nội bộ: tivi từ VIP 3 (tầng 2) lên VIP 1 (tầng 3)
+  function () {
+    setGoal([0.55, 1.36, 24, -3, 6, -1]); hideRoof();
+    var tv = devices.tv3;
+    var a = new THREE.Vector3(-4, FLOOR_H + 1.75, -4.85), b = new THREE.Vector3(-4, 2 * FLOOR_H + 1.75, -4.85);
+    var a2 = a.clone(); a2.z += 2.5; var b2 = b.clone(); b2.z += 2.5;
+    var curve = new THREE.CubicBezierCurve3(a, new THREE.Vector3(-1, FLOOR_H + 3.5, 1.5), new THREE.Vector3(-1, 2 * FLOOR_H + 3.5, 1.5), b);
+    var geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(80));
+    arcLine = { line: new THREE.Line(geo, new THREE.LineDashedMaterial({ color: 0x1A8BD0, dashSize: 0.35, gapSize: 0.22 })) };
+    arcLine.line.computeLineDistances(); scene.add(arcLine.line);
+    scene.attach(tv);
+    var tg = addTag('Phiếu NB-2026-0004 · VIP 3 → VIP 1', 'sea big', tv, new THREE.Vector3(0, 1.05, 0));
+    update = function (t) {
+      var c = t % 6, k = Math.max(0, Math.min(1, (c - 0.8) / 3.2)), e = ease(k);
+      tv.position.copy(curve.getPoint(e)); tv.rotation.y = Math.sin(e * Math.PI) * 0.5;
+      if (k >= 1) { tg.el.className = 'tag green big'; tg.el.innerHTML = 'Đã thông báo · Tivi 75 inch ở VIP 1'; }
+      else { tg.el.className = 'tag sea big'; tg.el.innerHTML = 'Phiếu NB-2026-0004 · VIP 3 → VIP 1'; }
+    };
+  },
+  // 6. Điều chuyển giữa chi nhánh: xe chở máy làm đá từ HC01 sang ST02
+  function () {
+    setGoal([0.12, 1.18, 50, 16, 3, 3]);
+    truck.visible = true;
+    var ice = devices.ice;
+    var tg = addTag('', 'sea big', truck, new THREE.Vector3(0, 3.1, 0));
+    addTag('HC01 · Hải Châu', 'room', building, new THREE.Vector3(0, 3 * FLOOR_H + 2.6, 0));
+    addTag('ST02 · Sơn Trà', 'room', branch2, new THREE.Vector3(0, 2 * FLOOR_H + 2.4, 0));
+    update = function (t) {
+      var c = t % 10;
+      var x = c < 2 ? -3 : (c < 7 ? -3 + (c - 2) / 5 * 34 : 31);
+      x = c >= 2 && c < 7 ? -3 + ease((c - 2) / 5) * 34 : x;
+      truck.position.x = x;
+      ice.visible = c < 1.2;
+      cargo.visible = c >= 1.2 && c < 8.2;
+      var steps = ['Gửi duyệt', 'Xuất kho', 'Đang vận chuyển', 'Đã đến', 'Hoàn tất'];
+      var s = c < 1.2 ? 0 : c < 2 ? 1 : c < 7 ? 2 : c < 8.2 ? 3 : 4;
+      tg.el.className = 'tag ' + (s === 4 ? 'green' : 'sea') + ' big';
+      tg.el.innerHTML = 'DC-2026-0015 · HC01 → ST02 · ' + steps[s];
+    };
+  },
+  // 7. Cảnh báo
+  function () {
+    setGoal([0.42, 1.3, 25, -1.5, 6, -2]); hideRoof();
+    ringA.visible = ringR.visible = ringR2.visible = true;
+    addTag('Sắp hết bảo hành · AT-25-00012', 'amber', devices.spk5a, new THREE.Vector3(0, 1.6, 0));
+    addTag('Hết khấu hao · HA-24-00002', 'red', devices.tv5, new THREE.Vector3(0, 1.05, 0));
+    addTag('Sắp hết khấu hao · AT-25-00011', 'red', devices.spk1a, new THREE.Vector3(0, 1.6, 0));
+    update = function (t) {
+      [ringA, ringR, ringR2].forEach(function (r, i) {
+        var k = ((t * 0.8 + i * 0.33) % 1); r.scale.setScalar((i === 1 ? 1.6 : 1) * (0.7 + k * 0.9)); r.material.opacity = 0.85 * (1 - k);
+      });
+    };
+  },
+  // 8. Tài khoản và quyền
+  function () {
+    setGoal([0.1, 1.08, 60, 17, 4.5, 0]);
+    chief.visible = acc1.visible = acc2.visible = true;
+    addTag('Kế toán trưởng · mọi chi nhánh, đủ quyền', 'sea big', chief, new THREE.Vector3(0, 1.75, 0));
+    addTag('Kế toán HC01 · tài sản, vận hành', 'green', acc1, new THREE.Vector3(0, 1.75, 0));
+    addTag('Kế toán ST02 · chỉ chi nhánh ST02', 'amber', acc2, new THREE.Vector3(0, 1.75, 0));
+    links.push(dashedLine(chief.position.clone().add(new THREE.Vector3(0, 1, 0)), new THREE.Vector3(34, 2 * FLOOR_H + 0.5, 0), 0x1A8BD0, 6));
+    links.push(dashedLine(chief.position.clone().add(new THREE.Vector3(0, 1, 0)), new THREE.Vector3(-3, 1.2, 2.5), 0x1A8BD0, 2));
+    update = function (t) {
+      links.forEach(function (l) { l.line.material.dashSize = 0.45; l.line.material.gapSize = 0.3; l.line.material.opacity = 0.6 + 0.4 * Math.abs(Math.sin(t * 2)); });
+      chief.rotation.y = Math.sin(t) * 0.3;
+    };
+  },
+  // 9. Tổng quan
+  function () {
+    setGoal([0.55, 1.1, 62, 16, 3, 2]);
+    truck.visible = true; truck.position.x = 20;
+    addTag('Sẵn sàng! Bắt đầu từ mục Đơn vị', 'sea big', building, new THREE.Vector3(0, 3 * FLOOR_H + 2.6, 0));
+    addTag('ST02 · Sơn Trà', 'room', branch2, new THREE.Vector3(0, 2 * FLOOR_H + 2.4, 0));
+    update = function (t) { userOffset.theta = t * 0.06; };
+  }
+];
+
+function go(i, byUser) {
+  if (i === current) return;
+  current = i; stepTime = 0; idle = 0; if (byUser) autoTimer = 0;
+  resetScene(); update = null; SCENES[i](); renderPanel();
+}
+window.go = go;
+
+function resize() {
+  var w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+var last = performance.now();
+function frame(now) {
+  var dt = Math.min(0.05, (now - last) / 1000); last = now;
+  stepTime += dt;
+  if (autoOn) { autoTimer += dt; if (autoTimer > 12) { autoTimer = 0; go((current + 1) % STEPS.length); } }
+  if (update) update(stepTime);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+  updateTags();
+  requestAnimationFrame(frame);
+}
+// Cho phép chụp ảnh từng bước khi kiểm thử: ?buoc=3&t=2.5
+var q = new URLSearchParams(location.search);
+go(Math.max(0, Math.min(STEPS.length - 1, (parseInt(q.get('buoc'), 10) || 1) - 1)));
+if (q.get('t')) { var tt = parseFloat(q.get('t')); for (var s = 0; s < tt; s += 0.05) { stepTime += 0.05; if (update) update(stepTime); updateCamera(0.05); } idle = 0; }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

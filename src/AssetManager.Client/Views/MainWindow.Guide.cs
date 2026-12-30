@@ -1,5 +1,6 @@
 using System.Windows.Documents;
 using System.Windows.Media;
+using AssetManager.Client.Services;
 
 namespace AssetManager.Client.Views;
 
@@ -69,7 +70,103 @@ public partial class MainWindow
         }),
     };
 
+    private readonly Border _guideHost = new();
+    private TabItem? _guideTab;
+    private bool _guideText;
+
+    /// <summary>Mục Hướng dẫn sử dụng: mặc định là hướng dẫn 3D (mô hình quán, từng bước có hoạt cảnh), có nút chuyển sang bản chữ.</summary>
     private TabItem BuildGuideTab()
+    {
+        var show3d = new Button { Content = "Hướng dẫn 3D", Style = (Style)FindResource("AccentButton") };
+        var showText = new Button { Content = "Bản chữ" };
+        show3d.Click += (_, _) => { _guideText = false; show3d.Style = (Style)FindResource("AccentButton"); showText.ClearValue(StyleProperty); _ = ShowGuideAsync(); };
+        showText.Click += (_, _) => { _guideText = true; showText.Style = (Style)FindResource("AccentButton"); show3d.ClearValue(StyleProperty); _ = ShowGuideAsync(); };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        bar.Children.Add(show3d);
+        bar.Children.Add(showText);
+        var root = new DockPanel { Margin = new Thickness(4) };
+        DockPanel.SetDock(bar, Dock.Top);
+        root.Children.Add(bar);
+        root.Children.Add(_guideHost);
+        _guideTab = new TabItem { Header = "Hướng dẫn sử dụng", Tag = "\uE897", Content = root };
+
+        // Trình xem 3D (WebView2) chỉ tạo khi mở mục này và đóng khi rời mục, để không tốn máy lúc không xem.
+        Tabs.SelectionChanged += (_, e) =>
+        {
+            if (!ReferenceEquals(e.OriginalSource, Tabs)) return;
+            if (ReferenceEquals(Tabs.SelectedItem, _guideTab)) _ = ShowGuideAsync();
+            else CloseGuideViewer();
+        };
+        return _guideTab;
+    }
+
+    private void CloseGuideViewer()
+    {
+        if (_guideHost.Child is Microsoft.Web.WebView2.Wpf.WebView2 web)
+        {
+            _guideHost.Child = null;
+            web.Dispose();
+        }
+    }
+
+    private async Task ShowGuideAsync()
+    {
+        CloseGuideViewer();
+        if (_guideText)
+        {
+            _guideHost.Child = BuildGuideText(null);
+            return;
+        }
+        var web = new Microsoft.Web.WebView2.Wpf.WebView2();
+        _guideHost.Child = web;
+        try
+        {
+            var dataDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AssetManager", "WebView2");
+            var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, dataDir);
+            await web.EnsureCoreWebView2Async(env);
+            if (!ReferenceEquals(_guideHost.Child, web)) return;
+            var core = web.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.Settings.IsZoomControlEnabled = false;
+            var page = new Uri(Guide3DFile()).AbsoluteUri;
+            // Chỉ cho mở đúng trang hướng dẫn, không đi ra Internet hay mở cửa sổ mới.
+            core.NavigationStarting += (_, a) => { if (!a.Uri.StartsWith(page, StringComparison.OrdinalIgnoreCase)) a.Cancel = true; };
+            core.NewWindowRequested += (_, a) => a.Handled = true;
+            core.Navigate(page);
+        }
+        catch (Exception ex)
+        {
+            if (ReferenceEquals(_guideHost.Child, web)) web.Dispose();
+            _guideHost.Child = BuildGuideText("Máy này chưa mở được hướng dẫn 3D (" + ex.GetType().Name + "). Cần Microsoft Edge WebView2 Runtime, thường có sẵn trên Windows 10, 11. Dưới đây là bản chữ.");
+        }
+    }
+
+    /// <summary>Ghép trang hướng dẫn 3D (kèm thư viện three.js) từ tài nguyên trong phần mềm, ghi ra thư mục của người dùng; chạy không cần Internet.</summary>
+    private static string Guide3DFile()
+    {
+        var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AssetManager", "huong-dan-3d");
+        System.IO.Directory.CreateDirectory(dir);
+        var file = System.IO.Path.Combine(dir, $"huong-dan-{Updater.CurrentVersion}.html");
+        if (!System.IO.File.Exists(file))
+        {
+            var html = ReadResource("AssetManager.Guide3D.guide.html");
+            var three = ReadResource("AssetManager.Guide3D.three.min.js");
+            System.IO.File.WriteAllText(file, html.Replace("<!--THREE-->", "<script>" + three + "</script>"), new System.Text.UTF8Encoding(false));
+        }
+        return file;
+    }
+
+    private static string ReadResource(string name)
+    {
+        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream(name)
+            ?? throw new System.IO.FileNotFoundException("Thiếu tài nguyên " + name);
+        using var reader = new System.IO.StreamReader(stream, System.Text.Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    private static UIElement BuildGuideText(string? note)
     {
         var doc = new FlowDocument
         {
@@ -78,6 +175,8 @@ public partial class MainWindow
             ColumnWidth = double.PositiveInfinity
         };
         var sea = new SolidColorBrush(Color.FromRgb(0x0C, 0x3B, 0x5E));
+        if (note is not null)
+            doc.Blocks.Add(new Paragraph(new Run(note)) { Foreground = Brushes.Firebrick, Margin = new Thickness(0, 0, 0, 12) });
         for (var i = 0; i < GuideSections.Length; i++)
         {
             var (title, lines) = GuideSections[i];
@@ -90,11 +189,10 @@ public partial class MainWindow
                 list.ListItems.Add(new ListItem(new Paragraph(new Run(line)) { Margin = new Thickness(0, 2, 0, 2), LineHeight = 22 }));
             doc.Blocks.Add(list);
         }
-        var viewer = new FlowDocumentScrollViewer
+        return new FlowDocumentScrollViewer
         {
             Document = doc, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, IsToolBarVisible = false, MaxWidth = 1000,
             HorizontalAlignment = HorizontalAlignment.Left
         };
-        return new TabItem { Header = "Hướng dẫn sử dụng", Tag = "\uE897", Content = viewer };
     }
 }

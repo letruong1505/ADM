@@ -29,7 +29,8 @@ Yêu cầu:
      và tích chọn quyền thao tác (tài sản, điều chuyển chi nhánh, điều chuyển nội bộ, nhà cung cấp, vận hành). Không tích ô nào là chỉ xem.
    - Mục Vận hành (dưới Tài sản): tạo phiếu sửa chữa (số phiếu SC-năm-số tự đánh) cho sửa chữa, thay linh kiện, bảo dưỡng, đổi mới thiết bị:
      người báo hỏng, tình trạng, nội dung chi tiết, linh kiện, đơn vị sửa, chi phí; bấm "In phiếu" để in khổ A4 lấy chữ ký.
-   - Mục Hướng dẫn sử dụng (cuối menu) có các bước dùng từng mục ngay trong phần mềm.
+   - Mục Hướng dẫn sử dụng (cuối menu): hướng dẫn 3D mô hình quán Bar, KTV đi qua 9 bước, có nút chuyển sang bản chữ.
+     Hướng dẫn 3D cần Microsoft Edge WebView2 Runtime (có sẵn trên Windows 10, 11); máy thiếu thì phần mềm tự hiện bản chữ.
    - Ô tìm kiếm gõ có dấu hay không dấu đều được; gõ "máy lạnh" ra cả thiết bị tên "điều hòa".
      Mang đi sửa thì tích "Tạm ngừng dùng"; sửa xong bấm "Hoàn tất". Ở mục Tài sản bấm "Lịch sử vận hành" để xem từng thiết bị.
    - Mục Điều chuyển nội bộ: chuyển thiết bị giữa các tầng/phòng trong cùng chi nhánh. Lập phiếu, chọn thiết bị,

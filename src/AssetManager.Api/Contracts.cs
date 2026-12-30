@@ -31,6 +31,9 @@ public sealed record CreateTransferRequest(string Number, TransferKind Kind, Gui
 public sealed record AssetIdRequest(Guid AssetId);
 public sealed record DiscrepancyRequest(Guid AssetId, string Note);
 public sealed record DateRequest(DateOnly Date);
+public sealed record CreateMaintenanceRequest(Guid AssetId, MaintenanceKind Kind, DateOnly StartDate, string Description, string? Parts,
+    decimal Cost, Guid? SupplierId, bool UnderWarranty, string? InvoiceNumber, string? ReplacementCode, bool OutOfService);
+public sealed record CompleteMaintenanceRequest(DateOnly EndDate, string? Result, decimal? Cost);
 
 /// <summary>Chuyển đổi đối tượng miền sang dạng trả về cho client. Không trả về mã băm mật khẩu.</summary>
 public static class Views

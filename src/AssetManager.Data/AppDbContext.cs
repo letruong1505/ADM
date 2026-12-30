@@ -22,6 +22,7 @@ public sealed class AppDbContext : DbContext
     public DbSet<UserSession> Sessions => Set<UserSession>();
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
     public DbSet<CustodyChange> CustodyChanges => Set<CustodyChange>();
+    public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Province> Provinces => Set<Province>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();

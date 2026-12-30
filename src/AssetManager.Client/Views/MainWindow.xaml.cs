@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         // Quyền thao tác kế toán trưởng chọn khi tạo tài khoản. Máy chủ bản cũ không gửi quyền: kế toán được đủ quyền.
         _perms = user.TryGetProperty("permissions", out var perms) && perms.ValueKind == JsonValueKind.Array
             ? perms.EnumerateArray().Select(p => p.GetString() ?? string.Empty).ToHashSet()
-            : (_isAccountant ? new HashSet<string> { "assets", "transfers", "internal", "suppliers" } : new HashSet<string>());
+            : (_isAccountant ? new HashSet<string> { "assets", "transfers", "internal", "suppliers", "operations" } : new HashSet<string>());
 
         // Ẩn bớt nút theo quyền; API vẫn kiểm tra lại độc lập.
         NewAssetButton.IsEnabled = Can("assets");

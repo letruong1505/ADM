@@ -115,6 +115,71 @@ public sealed class PermissionInternalTransferTests
         })).StatusCode);
     }
 
+    [Fact]
+    public async Task Operations_Log_Repair_Takes_Asset_Out_And_Back_And_Needs_Permission()
+    {
+        using var factory = new ApiFactory();
+        await factory.EnsureDatabaseAsync();
+        using (var scope = factory.Services.CreateScope())
+            Assert.True(await DatabaseSetup.SeedDefaultAdminAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>()));
+        var client = factory.CreateClient();
+        var first = await Login(client, "admin", "Admin");
+        await Send(client, HttpMethod.Post, "/api/auth/change-password", first, new { currentPassword = "Admin", newPassword = AdminPassword });
+        var admin = await Login(client, "admin", AdminPassword);
+
+        var province = await IdOf(await Send(client, HttpMethod.Post, "/api/admin/provinces", admin, new { code = "DN", name = "Đà Nẵng" }));
+        var lv01 = await IdOf(await Send(client, HttpMethod.Post, "/api/admin/branches", admin, new { code = "LV01", name = "Las Vegas 1", provinceId = province }));
+        var supplier = await IdOf(await Send(client, HttpMethod.Post, "/api/suppliers", admin, new { name = "Điện lạnh Hòa Khánh" }));
+        var ac = await IdOf(await Send(client, HttpMethod.Post, "/api/assets", admin, new
+        {
+            code = (string?)null, name = "Điều hòa âm trần 36.000 BTU", ownerBranchId = lv01, cost = 42_000_000, usefulLifeMonths = 60,
+            depreciationStart = "2026-03-01", details = new { category = "DL", accountingKind = "FixedAsset", quantity = 1 }
+        }));
+
+        // Thay linh kiện mà không ghi tên linh kiện: bị từ chối.
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Send(client, HttpMethod.Post, "/api/maintenance", admin, new
+        {
+            assetId = ac, kind = "PartReplacement", startDate = "2026-12-30", description = "Thay quạt", cost = 0, outOfService = false
+        })).StatusCode);
+
+        // Mang đi sửa: thiết bị chuyển sang Đang sửa.
+        var rec = await Read(await Send(client, HttpMethod.Post, "/api/maintenance", admin, new
+        {
+            assetId = ac, kind = "Repair", startDate = "2026-12-30", description = "Không lạnh, xì gas", parts = (string?)null, cost = 1_500_000,
+            supplierId = supplier, underWarranty = false, invoiceNumber = "0004567", outOfService = true
+        }));
+        Assert.Equal("InProgress", rec.GetProperty("status").GetString());
+        Assert.Equal("Repair", (await Read(await Send(client, HttpMethod.Get, $"/api/assets/{ac}", admin))).GetProperty("status").GetString());
+
+        var done = await Send(client, HttpMethod.Post, $"/api/maintenance/{rec.GetProperty("id").GetGuid()}/complete", admin,
+            new { endDate = "2027-01-02", result = "Nạp gas, hàn ống đồng", cost = 1_800_000 });
+        Assert.Equal(HttpStatusCode.OK, done.StatusCode);
+        var d = await Read(done);
+        Assert.Equal("Done", d.GetProperty("status").GetString());
+        Assert.Equal(1_800_000m, d.GetProperty("cost").GetDecimal());
+        // Sửa xong: trở lại trạng thái trước khi mang đi (thiết bị này đang ở kho chung).
+        Assert.Equal("InStock", (await Read(await Send(client, HttpMethod.Get, $"/api/assets/{ac}", admin))).GetProperty("status").GetString());
+
+        var history = await Read(await Send(client, HttpMethod.Get, $"/api/maintenance?assetId={ac}", admin));
+        Assert.Equal(1, history.GetArrayLength());
+        Assert.Equal("Điều hòa âm trần 36.000 BTU", history[0].GetProperty("assetName").GetString());
+
+        // Tài khoản không có quyền Vận hành: xem được, không ghi được.
+        Assert.Equal(HttpStatusCode.OK, (await Send(client, HttpMethod.Post, "/api/admin/users", admin, new
+        {
+            fullName = "Kế toán xem", username = "kt.xem", role = "Accountant", allBranches = false, branchIds = new[] { lv01 },
+            temporaryPassword = Temp, permissions = new[] { "assets" }
+        })).StatusCode);
+        var t = await Login(client, "kt.xem", Temp);
+        await Send(client, HttpMethod.Post, "/api/auth/change-password", t, new { currentPassword = Temp, newPassword = NewPass });
+        var viewer = await Login(client, "kt.xem", NewPass);
+        Assert.Equal(HttpStatusCode.OK, (await Send(client, HttpMethod.Get, "/api/maintenance", viewer)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Send(client, HttpMethod.Post, "/api/maintenance", viewer, new
+        {
+            assetId = ac, kind = "Maintenance", startDate = "2027-01-05", description = "Vệ sinh định kỳ", cost = 300_000, outOfService = false
+        })).StatusCode);
+    }
+
     private static async Task<Guid> IdOf(HttpResponseMessage r)
     {
         Assert.True(r.IsSuccessStatusCode, await r.Content.ReadAsStringAsync());

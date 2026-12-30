@@ -18,7 +18,8 @@ internal static class UserWindow
         ("assets", "Tài sản: thêm, sửa thiết bị; in tem; gán tầng/phòng"),
         ("transfers", "Điều chuyển giữa các chi nhánh"),
         ("internal", "Điều chuyển nội bộ giữa các phòng trong chi nhánh"),
-        ("suppliers", "Nhà cung cấp: thêm, sửa")
+        ("suppliers", "Nhà cung cấp: thêm, sửa"),
+        ("operations", "Vận hành: ghi sửa chữa, thay linh kiện, bảo dưỡng, đổi mới")
     };
 
     public static bool Show(Window owner, ApiClient api, OrgData org, JsonElement? existing)

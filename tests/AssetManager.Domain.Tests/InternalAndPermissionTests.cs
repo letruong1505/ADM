@@ -47,7 +47,7 @@ public class InternalAndPermissionTests
     {
         var legacy = new UserAccount("kt", "Kế toán", null, UserRole.Accountant, "h", "r");
         legacy.GrantAccess(UserRole.Accountant, false, new[] { Branch });
-        Assert.Equal(4, legacy.Permissions.Count); // tài khoản cũ: kế toán đủ quyền như trước
+        Assert.Equal(Permissions.All.Count, legacy.Permissions.Count); // tài khoản cũ: kế toán đủ quyền như trước
 
         legacy.SetPermissions(new[] { Permissions.Internal, "  " });
         Assert.True(legacy.HasPermission(Permissions.Internal));
@@ -70,6 +70,6 @@ public class InternalAndPermissionTests
         var chief = new UserAccount("ktt", "Kế toán trưởng", null, UserRole.Accountant, "h", "r");
         chief.GrantAccess(UserRole.Accountant, true, Array.Empty<Guid>());
         chief.SetPermissions(Array.Empty<string>());
-        Assert.Equal(4, chief.Permissions.Count);
+        Assert.Equal(Permissions.All.Count, chief.Permissions.Count);
     }
 }

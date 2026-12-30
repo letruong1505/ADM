@@ -16,6 +16,7 @@ public static class Policies
     /// <summary>Thêm, sửa thiết bị và tầng/phòng (quyền assets).</summary>
     public const string AssetWrite = "AssetWrite";
     public const string SupplierWrite = "SupplierWrite";
+    public const string OperationsWrite = "OperationsWrite";
     /// <summary>Có quyền điều chuyển liên chi nhánh hoặc nội bộ; từng endpoint kiểm tra thêm theo loại phiếu.</summary>
     public const string TransferWrite = "TransferWrite";
     public const string BranchRead = "BranchRead";
@@ -30,6 +31,7 @@ public static class Policies
         // Thao tác ghi theo quyền được chọn khi tạo tài khoản (giám đốc không có quyền nào).
         options.AddPolicy(AssetWrite, p => WithPermission(p, Permissions.Assets));
         options.AddPolicy(SupplierWrite, p => WithPermission(p, Permissions.Suppliers));
+        options.AddPolicy(OperationsWrite, p => WithPermission(p, Permissions.Operations));
         options.AddPolicy(TransferWrite, p => WithPermission(p, Permissions.Transfers, Permissions.Internal));
         options.AddPolicy(BranchRead, p => Operational(p,
             UserRole.Accountant, UserRole.Director, UserRole.BranchManager, UserRole.InventoryCounter));

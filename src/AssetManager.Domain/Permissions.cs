@@ -10,6 +10,7 @@ public static class Permissions
     public const string Transfers = "transfers";
     public const string Internal = "internal";
     public const string Suppliers = "suppliers";
+    public const string Operations = "operations";
 
     /// <summary>Danh sách quyền theo thứ tự hiển thị, kèm mô tả tiếng Việt.</summary>
     public static readonly IReadOnlyList<(string Code, string Label)> All = new[]
@@ -17,7 +18,8 @@ public static class Permissions
         (Assets, "Thêm, sửa thiết bị; in tem; gán và sắp xếp tầng/phòng"),
         (Transfers, "Lập và xử lý phiếu điều chuyển giữa các chi nhánh"),
         (Internal, "Lập phiếu điều chuyển nội bộ giữa các phòng trong chi nhánh"),
-        (Suppliers, "Thêm, sửa nhà cung cấp")
+        (Suppliers, "Thêm, sửa nhà cung cấp"),
+        (Operations, "Vận hành: ghi sửa chữa, thay linh kiện, bảo dưỡng, đổi mới")
     };
 
     public static bool IsKnown(string code) => All.Any(p => p.Code == code);

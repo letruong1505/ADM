@@ -48,8 +48,11 @@ public partial class MainWindow
         Tabs.Items.Add(BuildSupplierTab());
         Tabs.Items.Add(BuildAlertTab());
         if (_isAdmin) Tabs.Items.Add(BuildUserTab());
-        Tabs.Items.Add(new TabItem { Header = "Thông tin bản quyền", Tag = "\uEB95", Content = new ScrollViewer { Content = _licensePanel } });
         Tabs.Items.Add(new TabItem { Header = "Cài đặt", Tag = "\uE713", Content = new ScrollViewer { Content = _settingsPanel } });
+        Tabs.Items.Add(new TabItem { Header = "Thông tin bản quyền", Tag = "\uEB95", Content = new ScrollViewer { Content = _licensePanel } });
+        // Vận hành đứng ngay dưới Tài sản.
+        var assetTab = Tabs.Items.OfType<TabItem>().First(t => (t.Header as string) == "Tài sản");
+        Tabs.Items.Insert(Tabs.Items.IndexOf(assetTab) + 1, BuildOperationsTab());
     }
 
     private async Task ReloadExtraTabsAsync()
@@ -59,6 +62,7 @@ public partial class MainWindow
             s.GetGuid("id"), s.Str("name"), s.Str("taxCode"), s.Str("contactName"), s.Str("phone"), s.Str("zalo"),
             s.Str("email"), s.Str("address"), s.Str("note"), s.TryGetProperty("isActive", out var a) && a.GetBoolean())).ToList();
         await LoadAlertsAsync();
+        await LoadOperationsAsync();
         if (_isAdmin) await LoadUsersAsync();
         await LoadLicenseAsync();
     }
@@ -471,12 +475,13 @@ public partial class MainWindow
             var perms = u.TryGetProperty("permissions", out var pe) && pe.ValueKind == JsonValueKind.Array
                 ? pe.EnumerateArray().Select(x => x.GetString() switch
                 {
-                    "assets" => "Tài sản", "transfers" => "Điều chuyển", "internal" => "Nội bộ", "suppliers" => "Nhà cung cấp", var o => o
+                    "assets" => "Tài sản", "transfers" => "Điều chuyển", "internal" => "Nội bộ", "suppliers" => "Nhà cung cấp",
+                    "operations" => "Vận hành", var o => o
                 }).ToList()
                 : new List<string?>();
             return new UserRow(u.GetGuid("id"), u.Str("username"), u.Str("fullName"), u.Str("email"), role, scope,
                 !active ? "Đã khóa" : must ? "Chờ đổi mật khẩu" : "Hoạt động", active, u.Clone(),
-                perms.Count == 0 ? "Chỉ xem" : perms.Count == 4 ? "Đủ quyền" : string.Join(", ", perms));
+                perms.Count == 0 ? "Chỉ xem" : perms.Count == UserWindow.PermissionList.Length ? "Đủ quyền" : string.Join(", ", perms));
         }).ToList();
         // Kế toán trưởng vừa sửa email của chính mình: cập nhật để mục Email gửi mã OTP hiện đúng.
         if ((_userGrid.ItemsSource as List<UserRow>)?.FirstOrDefault(r => r.Id == _myId) is { } mine)

@@ -254,6 +254,27 @@ internal sealed class CustodyChangeConfiguration : IEntityTypeConfiguration<Cust
     }
 }
 
+internal sealed class MaintenanceRecordConfiguration : IEntityTypeConfiguration<MaintenanceRecord>
+{
+    public void Configure(EntityTypeBuilder<MaintenanceRecord> b)
+    {
+        b.ToTable("MaintenanceRecords");
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(30);
+        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.StatusBefore).HasConversion<string>().HasMaxLength(30);
+        b.Property(x => x.Description).HasMaxLength(1000).IsRequired();
+        b.Property(x => x.Parts).HasMaxLength(500);
+        b.Property(x => x.Cost).HasPrecision(18, 0);
+        b.Property(x => x.InvoiceNumber).HasMaxLength(100);
+        b.Property(x => x.ReplacementCode).HasMaxLength(50);
+        b.Property(x => x.Result).HasMaxLength(1000);
+        b.Property(x => x.CreatedAtUtc).HasConversion(v => v.UtcTicks, t => new DateTimeOffset(t, TimeSpan.Zero));
+        b.HasIndex(x => new { x.AssetId, x.StartDate });
+        b.HasIndex(x => new { x.BranchId, x.Status });
+    }
+}
+
 internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notification>
 {
     public void Configure(EntityTypeBuilder<Notification> b)

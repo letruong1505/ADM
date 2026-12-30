@@ -69,6 +69,7 @@ app.MapOtpEndpoints();
 app.MapAdminEndpoints();
 app.MapAssetEndpoints();
 app.MapTransferEndpoints();
+app.MapMaintenanceEndpoints();
 app.MapNotificationEndpoints();
 app.MapOrgEndpoints();
 app.MapSupplierEndpoints();

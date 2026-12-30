@@ -30,7 +30,7 @@ public static class OtpEndpoints
         {
             var settings = await EmailSettings.LoadAsync(db, protection);
             if (!settings.IsConfigured)
-                return Responses.Error(503, "Phần mềm chưa cài email gửi mã OTP. Nhờ kế toán trưởng cài ở tab Bản quyền và cài đặt, mục Email gửi mã OTP.");
+                return Responses.Error(503, "Phần mềm chưa cài email gửi mã OTP. Nhờ kế toán trưởng cài ở mục Cài đặt, phần Email gửi mã OTP.");
 
             var user = await users.GetByUsernameAsync(req.Username ?? string.Empty);
             // Không phân biệt "không có tài khoản" và "tài khoản chưa có email" để tránh dò tên đăng nhập.

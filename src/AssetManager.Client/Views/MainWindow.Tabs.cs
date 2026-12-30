@@ -3,7 +3,7 @@ using AssetManager.Client.Services;
 
 namespace AssetManager.Client.Views;
 
-/// <summary>Các tab thêm cho chuỗi Bar, KTV: Đơn vị, Nhà cung cấp, Cảnh báo, Tài khoản, Bản quyền và cài đặt.</summary>
+/// <summary>Các tab thêm cho chuỗi Bar, KTV: Đơn vị, Nhà cung cấp, Cảnh báo, Tài khoản, Thông tin bản quyền, Cài đặt.</summary>
 public partial class MainWindow
 {
     private sealed record NodeTag(string Kind, Guid Id, Guid BranchId);
@@ -17,6 +17,7 @@ public partial class MainWindow
     private readonly TabItem _alertTab = new() { Header = "Cảnh báo", Tag = "\uE7BA" };
     private readonly DataGrid _userGrid = ReadOnlyGrid();
     private readonly StackPanel _licensePanel = new() { Margin = new Thickness(12) };
+    private readonly StackPanel _settingsPanel = new() { Margin = new Thickness(12) };
     private JsonElement _license;
 
     private static DataGrid ReadOnlyGrid() => new()
@@ -47,7 +48,8 @@ public partial class MainWindow
         Tabs.Items.Add(BuildSupplierTab());
         Tabs.Items.Add(BuildAlertTab());
         if (_isAdmin) Tabs.Items.Add(BuildUserTab());
-        Tabs.Items.Add(new TabItem { Header = "Bản quyền và cài đặt", Tag = "\uE713", Content = new ScrollViewer { Content = _licensePanel } });
+        Tabs.Items.Add(new TabItem { Header = "Thông tin bản quyền", Tag = "\uEB95", Content = new ScrollViewer { Content = _licensePanel } });
+        Tabs.Items.Add(new TabItem { Header = "Cài đặt", Tag = "\uE713", Content = new ScrollViewer { Content = _settingsPanel } });
     }
 
     private async Task ReloadExtraTabsAsync()
@@ -355,7 +357,7 @@ public partial class MainWindow
             }
         };
         var root = new DockPanel { Margin = new Thickness(8) };
-        var hint = UiKit.Hint("Thiết bị đã hết hoặc sắp hết khấu hao/phân bổ, sắp hết bảo hành, và phiếu điều chuyển quá hạn chưa nhận. Bấm đúp một dòng để mở thiết bị. Ngưỡng cảnh báo chỉnh ở tab Bản quyền và cài đặt.");
+        var hint = UiKit.Hint("Thiết bị đã hết hoặc sắp hết khấu hao/phân bổ, sắp hết bảo hành, và phiếu điều chuyển quá hạn chưa nhận. Bấm đúp một dòng để mở thiết bị. Ngưỡng cảnh báo chỉnh ở mục Cài đặt.");
         DockPanel.SetDock(hint, Dock.Top);
         root.Children.Add(hint);
         root.Children.Add(_alertGrid);
@@ -481,7 +483,7 @@ public partial class MainWindow
             _myEmail = mine.Email;
     }
 
-    // ===================== Bản quyền và cài đặt =====================
+    // ===================== Thông tin bản quyền, Cài đặt =====================
 
     private async Task LoadLicenseAsync()
     {
@@ -532,7 +534,7 @@ public partial class MainWindow
             if (configured && _myEmail.Length > 0) return;
             var missing = new List<string>();
             if (_myEmail.Length == 0) missing.Add("- Thêm email cho tài khoản của bạn: tab Tài khoản, chọn tài khoản, bấm Phân quyền.");
-            if (!configured) missing.Add("- Cài hộp thư gửi mã: tab Bản quyền và cài đặt, mục Email gửi mã OTP.");
+            if (!configured) missing.Add("- Cài hộp thư gửi mã: mục Cài đặt, phần Email gửi mã OTP.");
             MessageBox.Show(this, "Để bạn và các kế toán tự lấy lại mật khẩu bằng mã OTP qua email khi quên, cần:\n\n" + string.Join("\n", missing),
                 "Khôi phục mật khẩu qua email", MessageBoxButton.OK, MessageBoxImage.Information);
         }
@@ -606,10 +608,10 @@ public partial class MainWindow
         };
         foreach (var b in new[] { save, test, gmail }) b.Margin = new Thickness(0, 0, 8, 0);
 
-        _licensePanel.Children.Add(new TextBlock { Text = "Email gửi mã OTP (khôi phục mật khẩu)", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
-        _licensePanel.Children.Add(UiKit.Hint("Khi quên mật khẩu, người dùng bấm \"Quên mật khẩu?\" ở màn đăng nhập và nhận mã OTP 6 số qua email của tài khoản. " +
+        _settingsPanel.Children.Add(new TextBlock { Text = "Email gửi mã OTP (khôi phục mật khẩu)", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
+        _settingsPanel.Children.Add(UiKit.Hint("Khi quên mật khẩu, người dùng bấm \"Quên mật khẩu?\" ở màn đăng nhập và nhận mã OTP 6 số qua email của tài khoản. " +
             "Dùng Gmail: bật Xác minh 2 bước cho tài khoản Gmail, tạo Mật khẩu ứng dụng (16 ký tự) rồi dán vào ô mật khẩu. Mật khẩu được mã hóa trên máy chủ và không hiện lại."));
-        _licensePanel.Children.Add(UiKit.Form(
+        _settingsPanel.Children.Add(UiKit.Form(
             ("Máy chủ SMTP", host),
             ("Cổng", port),
             ("Bảo mật", security),
@@ -618,7 +620,7 @@ public partial class MainWindow
             ("Email gửi đi", from),
             ("Tên người gửi", fromName),
             ("Email của bạn", new TextBlock { Text = _myEmail.Length > 0 ? _myEmail : "Chưa có: tab Tài khoản, chọn tài khoản của bạn, bấm Phân quyền để thêm.", TextWrapping = TextWrapping.Wrap })));
-        _licensePanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { save, test, gmail } });
+        _settingsPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { save, test, gmail } });
     }
 
     private sealed record AlertSettingsView(string DepMonths, string WarrantyDays, string TransferDays, string Threshold);
@@ -626,6 +628,7 @@ public partial class MainWindow
     private void RenderLicensePanel(AlertSettingsView? settings)
     {
         _licensePanel.Children.Clear();
+        _settingsPanel.Children.Clear();
         var stateText = _license.Str("state") switch
         {
             "trial" => $"Đang dùng thử, còn {_license.Str("daysLeft")} ngày (đến {_license.Str("trialEnd")}).",
@@ -701,12 +704,12 @@ public partial class MainWindow
             }
             finally { update.IsEnabled = true; }
         };
-        _licensePanel.Children.Add(new TextBlock { Text = "Phiên bản", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
-        _licensePanel.Children.Add(UiKit.Form(
+        _settingsPanel.Children.Add(new TextBlock { Text = "Phiên bản và cập nhật", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        _settingsPanel.Children.Add(UiKit.Form(
             ("Máy này", new TextBlock { Text = Updater.CurrentVersion }),
             ("Máy chủ", new TextBlock { Text = string.IsNullOrEmpty(_serverVersion) ? "chưa rõ (bản cũ)" : _serverVersion })));
-        _licensePanel.Children.Add(update);
-        _licensePanel.Children.Add(UiKit.Hint("Phần mềm tự kiểm tra bản mới mỗi lần mở. Cập nhật máy chủ trước, sau đó các máy trạm. Dữ liệu tài sản được giữ nguyên khi cập nhật."));
+        _settingsPanel.Children.Add(update);
+        _settingsPanel.Children.Add(UiKit.Hint("Phần mềm tự kiểm tra bản mới mỗi lần mở. Cập nhật máy chủ trước, sau đó các máy trạm. Dữ liệu tài sản được giữ nguyên khi cập nhật."));
 
         if (settings is null) return;
         var dep = new TextBox { Text = settings.DepMonths, Width = 100, HorizontalAlignment = HorizontalAlignment.Left };
@@ -730,12 +733,12 @@ public partial class MainWindow
             }
             catch (ApiException ex) { ShowError(ex.Message); }
         };
-        _licensePanel.Children.Add(new TextBlock { Text = "Cảnh báo", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
-        _licensePanel.Children.Add(UiKit.Form(
+        _settingsPanel.Children.Add(new TextBlock { Text = "Ngưỡng cảnh báo", FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 8) });
+        _settingsPanel.Children.Add(UiKit.Form(
             ("Báo trước khi hết khấu hao (tháng)", dep),
             ("Báo trước khi hết bảo hành (ngày)", war),
             ("Phiếu đang chuyển quá (ngày)", tra),
             ("Ngưỡng tài sản cố định (đồng)", thr)));
-        _licensePanel.Children.Add(save);
+        _settingsPanel.Children.Add(save);
     }
 }

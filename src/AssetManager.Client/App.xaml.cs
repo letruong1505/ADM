@@ -69,7 +69,7 @@ public partial class App : Application
         if (server is null || mine is null || server >= mine) return;
         MessageBox.Show(
             $"Máy chủ đang chạy bản {serverVersion}, máy này đã lên bản {Updater.CurrentVersion}.\n\n" +
-            "Hãy mở phần mềm trên máy chủ và cập nhật (Bản quyền và cài đặt → Kiểm tra cập nhật) để dùng đủ tính năng mới.",
+            "Hãy mở phần mềm trên máy chủ và cập nhật (mục Cài đặt → Kiểm tra cập nhật) để dùng đủ tính năng mới.",
             "Máy chủ chưa cập nhật", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }

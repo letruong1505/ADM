@@ -31,18 +31,18 @@ Yêu cầu:
      bấm "Thông báo điều chuyển": thiết bị đổi phòng ngay, kế toán của chi nhánh nhận thông báo. In phiếu thông báo để ký.
 
 4. Quên mật khẩu (mã OTP qua email)
-   - Kế toán trưởng: tab "Bản quyền và cài đặt", mục "Email gửi mã OTP": nhập hộp thư gửi mã (Gmail: bấm
+   - Kế toán trưởng: mục "Cài đặt", phần "Email gửi mã OTP": nhập hộp thư gửi mã (Gmail: bấm
      "Điền sẵn Gmail", tạo Mật khẩu ứng dụng 16 ký tự trong tài khoản Google rồi dán vào), bấm Lưu, rồi "Gửi thử".
    - Thêm email cho từng tài khoản: tab Tài khoản, chọn tài khoản, bấm Phân quyền, nhập Email.
    - Người quên mật khẩu: màn đăng nhập bấm "Quên mật khẩu?", nhập tên đăng nhập, bấm "Gửi mã OTP",
      nhập mã 6 số trong email (hiệu lực 10 phút) và mật khẩu mới.
 
 5. Bản quyền
-   - Dùng thử 15 ngày. Tab "Bản quyền và cài đặt" có mã máy chủ và nút "Mở trang mua bản quyền".
+   - Dùng thử 15 ngày. Mục "Thông tin bản quyền" có mã máy chủ và nút "Mở trang mua bản quyền".
    - Mua xong, máy chủ tự kích hoạt trong vòng 2 giờ, hoặc bấm "Kiểm tra bản quyền online".
 
 6. Cập nhật
-   - Phần mềm tự kiểm tra bản mới mỗi lần mở; hoặc bấm "Kiểm tra cập nhật" trong tab "Bản quyền và cài đặt".
+   - Phần mềm tự kiểm tra bản mới mỗi lần mở; hoặc bấm "Kiểm tra cập nhật" trong mục "Cài đặt".
    - Cập nhật máy chủ trước, sau đó các máy trạm. Dữ liệu tài sản được giữ nguyên.
 
 7. Gỡ cài đặt

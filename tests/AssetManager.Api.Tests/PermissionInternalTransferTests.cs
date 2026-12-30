@@ -146,9 +146,13 @@ public sealed class PermissionInternalTransferTests
         var rec = await Read(await Send(client, HttpMethod.Post, "/api/maintenance", admin, new
         {
             assetId = ac, kind = "Repair", startDate = "2026-12-30", description = "Không lạnh, xì gas", parts = (string?)null, cost = 1_500_000,
-            supplierId = supplier, underWarranty = false, invoiceNumber = "0004567", outOfService = true
+            supplierId = supplier, underWarranty = false, invoiceNumber = "0004567", outOfService = true,
+            reportedBy = "Tuấn - quản lý ca", detail = "Phòng VIP 3 không lạnh từ tối 29/12. Kiểm tra thấy xì gas ở mối hàn ống đồng dàn nóng."
         }));
         Assert.Equal("InProgress", rec.GetProperty("status").GetString());
+        Assert.Equal("SC-2026-0001", rec.GetProperty("number").GetString());
+        Assert.Equal("Tuấn - quản lý ca", rec.GetProperty("reportedBy").GetString());
+        Assert.StartsWith("Phòng VIP 3", rec.GetProperty("detail").GetString());
         Assert.Equal("Repair", (await Read(await Send(client, HttpMethod.Get, $"/api/assets/{ac}", admin))).GetProperty("status").GetString());
 
         var done = await Send(client, HttpMethod.Post, $"/api/maintenance/{rec.GetProperty("id").GetGuid()}/complete", admin,

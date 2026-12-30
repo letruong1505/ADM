@@ -36,6 +36,12 @@ public static class MaintenanceEndpoints
             var record = new MaintenanceRecord(asset, req.Kind, req.StartDate, req.Description, req.Parts, req.Cost, req.SupplierId,
                 req.UnderWarranty, req.InvoiceNumber, req.ReplacementCode, req.OutOfService,
                 me.UserId ?? throw new UnauthorizedAccessException(), DateTimeOffset.UtcNow);
+            // Số phiếu SC-năm-thứ tự, đánh tiếp theo phiếu lớn nhất trong năm.
+            var prefix = $"SC-{req.StartDate.Year}-";
+            var last = await db.MaintenanceRecords.AsNoTracking().Where(m => m.Number != null && m.Number.StartsWith(prefix))
+                .Select(m => m.Number!).ToListAsync();
+            var next = last.Select(n => int.TryParse(n[prefix.Length..], out var k) ? k : 0).DefaultIfEmpty(0).Max() + 1;
+            record.SetTicket($"{prefix}{next:0000}", req.ReportedBy, req.Detail);
             db.MaintenanceRecords.Add(record);
             await uow.SaveChangesAsync();
             return Results.Ok(View(record, asset.Code, asset.Name));
@@ -57,6 +63,7 @@ public static class MaintenanceEndpoints
     private static object View(MaintenanceRecord m, string code, string name) => new
     {
         m.Id, m.AssetId, assetCode = code, assetName = name, m.BranchId, m.Kind, m.Status, m.StartDate, m.EndDate, m.Description,
-        m.Parts, m.Cost, m.SupplierId, m.UnderWarranty, m.InvoiceNumber, m.ReplacementCode, m.Result, m.OutOfService
+        m.Parts, m.Cost, m.SupplierId, m.UnderWarranty, m.InvoiceNumber, m.ReplacementCode, m.Result, m.OutOfService,
+        m.Number, m.ReportedBy, m.Detail, m.CreatedAtUtc
     };
 }

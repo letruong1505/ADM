@@ -119,20 +119,28 @@ public partial class MainWindow : Window
     private void ApplyAssetFilter()
     {
         var q = ScanBox.Text.Trim();
+        // Tìm không dấu, theo mã, tên, nhóm, loại, serial, phòng; "máy lạnh" ra cả "điều hòa".
         var rows = string.IsNullOrEmpty(q)
             ? _allAssets
-            : _allAssets.Where(r => r.Code.Contains(q, StringComparison.OrdinalIgnoreCase)
-                                    || r.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
-                                    || r.Serial.Contains(q, StringComparison.OrdinalIgnoreCase)
-                                    || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            : _allAssets.Where(r => TextSearch.Matches(q, r.Code, r.Name, r.Serial, r.Location, r.Category, r.Kind, r.Branch)).ToList();
         AssetGrid.ItemsSource = rows;
         AssetSummary.Text = $"{rows.Count} / {_allAssets.Count} thiết bị";
-        TileTotal.Text = _allAssets.Count.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
-        TileInUse.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InUse")).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
-        TileStock.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InStock")).ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
-        TileMoving.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InTransit") || a.Status == Labels.AssetStatus("Repair"))
-            .ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
+        var vi = CultureInfo.GetCultureInfo("vi-VN");
+        var inUse = _allAssets.Where(a => a.Status == Labels.AssetStatus("InUse")).ToList();
+        var stock = _allAssets.Where(a => a.Status == Labels.AssetStatus("InStock")).ToList();
+        TileTotal.Text = _allAssets.Count.ToString("N0", vi);
+        TileTotalValue.Text = _allAssets.Sum(a => ParseMoney(a.Cost)).ToString("N0", vi);
+        TileInUse.Text = inUse.Count.ToString("N0", vi);
+        TileInUseValue.Text = inUse.Sum(a => ParseMoney(a.NetBookValue)).ToString("N0", vi);
+        TileStock.Text = stock.Count.ToString("N0", vi);
+        TileStockValue.Text = stock.Sum(a => ParseMoney(a.NetBookValue)).ToString("N0", vi);
+        TileMoving.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("InTransit")).ToString("N0", vi);
+        TileRepair.Text = _allAssets.Count(a => a.Status == Labels.AssetStatus("Repair")).ToString("N0", vi);
     }
+
+    /// <summary>Đọc lại số tiền đã định dạng kiểu Việt Nam (1.500.000).</summary>
+    private static decimal ParseMoney(string text) =>
+        decimal.TryParse(text.Replace(".", "").Replace(",", "").Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var d) ? d : 0m;
 
     private async Task LoadTransfersAsync()
     {

@@ -269,7 +269,11 @@ internal sealed class MaintenanceRecordConfiguration : IEntityTypeConfiguration<
         b.Property(x => x.InvoiceNumber).HasMaxLength(100);
         b.Property(x => x.ReplacementCode).HasMaxLength(50);
         b.Property(x => x.Result).HasMaxLength(1000);
+        b.Property(x => x.Number).HasMaxLength(30);
+        b.Property(x => x.ReportedBy).HasMaxLength(200);
+        b.Property(x => x.Detail).HasMaxLength(4000);
         b.Property(x => x.CreatedAtUtc).HasConversion(v => v.UtcTicks, t => new DateTimeOffset(t, TimeSpan.Zero));
+        b.HasIndex(x => x.Number);
         b.HasIndex(x => new { x.AssetId, x.StartDate });
         b.HasIndex(x => new { x.BranchId, x.Status });
     }

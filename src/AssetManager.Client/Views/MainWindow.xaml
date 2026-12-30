@@ -18,17 +18,37 @@
                         <Button x:Name="AddToTransferButton" Content="Thêm vào phiếu đang chọn" Click="AddToTransfer_Click"/>
                     </StackPanel>
                     <UniformGrid DockPanel.Dock="Top" Rows="1" Columns="4" Margin="0,0,0,10">
-                        <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,8,0">
-                            <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#1C2230" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Tổng thiết bị" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileTotal" Text="0" Foreground="#1C2230" FontSize="34" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                        <Border Style="{StaticResource TileCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#1C2230" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Tổng thiết bị" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileTotal" Text="0" Foreground="#1C2230" FontSize="30" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                                <Border Grid.Column="1" Width="1" Background="{StaticResource LineBrush}" Margin="12,2"/>
+                                <StackPanel Grid.Column="2"><TextBlock Text="Nguyên giá (đồng)" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="TileTotalValue" Text="0" Foreground="#1C2230" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                            </Grid>
                         </Border>
-                        <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,8,0">
-                            <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#15803D" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Đang dùng" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileInUse" Text="0" Foreground="#1C2230" FontSize="34" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                        <Border Style="{StaticResource TileCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#15803D" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Đang dùng" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileInUse" Text="0" Foreground="#1C2230" FontSize="30" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                                <Border Grid.Column="1" Width="1" Background="{StaticResource LineBrush}" Margin="12,2"/>
+                                <StackPanel Grid.Column="2"><TextBlock Text="Còn lại (đồng)" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="TileInUseValue" Text="0" Foreground="#1C2230" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                            </Grid>
                         </Border>
-                        <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,8,0">
-                            <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#0B5FA8" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Trong kho" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileStock" Text="0" Foreground="#1C2230" FontSize="34" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                        <Border Style="{StaticResource TileCard}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#0B5FA8" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Trong kho" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileStock" Text="0" Foreground="#1C2230" FontSize="30" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                                <Border Grid.Column="1" Width="1" Background="{StaticResource LineBrush}" Margin="12,2"/>
+                                <StackPanel Grid.Column="2"><TextBlock Text="Còn lại (đồng)" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="TileStockValue" Text="0" Foreground="#1C2230" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                            </Grid>
                         </Border>
-                        <Border Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12">
-                            <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#C77A0A" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Đang chuyển hoặc sửa" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileMoving" Text="0" Foreground="#1C2230" FontSize="34" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                        <Border Style="{StaticResource TileCard}" Margin="0">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel><StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="#C77A0A" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Đang chuyển" Foreground="{StaticResource MutedBrush}"/></StackPanel><TextBlock x:Name="TileMoving" Text="0" Foreground="#1C2230" FontSize="30" FontWeight="Bold" Margin="0,2,0,0"/></StackPanel>
+                                <Border Grid.Column="1" Width="1" Background="{StaticResource LineBrush}" Margin="12,2"/>
+                                <StackPanel Grid.Column="2"><TextBlock Text="Đang sửa" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="TileRepair" Text="0" Foreground="#1C2230" FontSize="22" FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                            </Grid>
                         </Border>
                     </UniformGrid>
                     <TextBlock DockPanel.Dock="Bottom" x:Name="AssetSummary" Margin="0,6,0,0" Foreground="Gray"/>
@@ -124,11 +144,11 @@
             <StackPanel Orientation="Horizontal" Margin="18,18,12,8">
                 <Image Source="pack://application:,,,/app-icon.png" Width="36" Height="36" Margin="0,0,10,0"/>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="QUẢN LÝ TÀI SẢN" Foreground="White" FontSize="15" FontWeight="Bold"/>
-                    <TextBlock Text="Chuỗi Bar, KTV" Foreground="#8D96A6" FontSize="11.5"/>
+                    <TextBlock Text="QUẢN LÝ TÀI SẢN" Foreground="{StaticResource SidebarTextBrush}" FontSize="15" FontWeight="Bold"/>
+                    <TextBlock Text="Chuỗi Bar, KTV" Foreground="{StaticResource SidebarMutedBrush}" FontSize="11.5"/>
                 </StackPanel>
             </StackPanel>
-            <TextBlock x:Name="UserText" Foreground="White" FontWeight="SemiBold" Margin="18,2,12,6" TextWrapping="Wrap" MaxHeight="40"/>
+            <TextBlock x:Name="UserText" Foreground="{StaticResource SidebarTextBrush}" FontWeight="SemiBold" Margin="18,2,12,6" TextWrapping="Wrap" MaxHeight="40"/>
             <Border x:Name="LicenseBadge" Background="#FFC94A" CornerRadius="12" Padding="10,3" Margin="18,0,12,0" HorizontalAlignment="Left" Visibility="Collapsed">
                 <TextBlock x:Name="LicenseText" Foreground="#5A3B00" FontWeight="SemiBold" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
             </Border>
@@ -136,7 +156,7 @@
 
         <!-- Cuối cột menu: làm mới, đăng xuất. -->
         <StackPanel Width="240" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,14">
-            <Border Height="1" Background="#2E3543" Margin="18,0,18,10"/>
+            <Border Height="1" Background="{StaticResource SidebarLineBrush}" Margin="18,0,18,10"/>
             <Button Click="Refresh_Click" Style="{StaticResource SideButton}" Margin="18,0,18,6">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" Margin="0,0,10,0" VerticalAlignment="Center"/>

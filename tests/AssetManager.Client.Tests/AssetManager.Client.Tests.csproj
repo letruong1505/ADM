@@ -15,6 +15,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\AssetManager.Client\Services\ConnectionSettings.cs" Link="Linked\ConnectionSettings.cs" />
     <Compile Include="..\..\src\AssetManager.Client\Services\UpdateManifest.cs" Link="Linked\UpdateManifest.cs" />
+    <Compile Include="..\..\src\AssetManager.Client\Services\TextSearch.cs" Link="Linked\TextSearch.cs" />
   </ItemGroup>
 
   <ItemGroup>

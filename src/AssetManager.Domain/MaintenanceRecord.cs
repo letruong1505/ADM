@@ -93,6 +93,27 @@ public sealed class MaintenanceRecord
     public Guid CreatedBy { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
+    /// <summary>Số phiếu sửa chữa, ví dụ SC-2026-0001 (phiếu cũ trước 1.5.1 không có).</summary>
+    public string? Number { get; private set; }
+
+    /// <summary>Người báo hỏng hoặc đề nghị sửa (tên, bộ phận).</summary>
+    public string? ReportedBy { get; private set; }
+
+    /// <summary>Nội dung chi tiết: tình trạng, nguyên nhân, phương án sửa, ghi chú kỹ thuật.</summary>
+    public string? Detail { get; private set; }
+
+    /// <summary>Gắn số phiếu, người báo hỏng và nội dung chi tiết khi lập phiếu sửa chữa.</summary>
+    public void SetTicket(string number, string? reportedBy, string? detail)
+    {
+        if (string.IsNullOrWhiteSpace(number))
+            throw new DomainRuleException("Thiếu số phiếu.");
+        if (detail is { Length: > 4000 })
+            throw new DomainRuleException("Nội dung chi tiết dài quá 4000 ký tự.");
+        Number = number.Trim();
+        ReportedBy = Clean(reportedBy);
+        Detail = Clean(detail);
+    }
+
     /// <summary>Hoàn tất: ghi kết quả, chi phí cuối; thiết bị đang tạm ngừng thì trở lại trạng thái trước.</summary>
     public void Complete(Asset asset, DateOnly endDate, string? result, decimal? finalCost)
     {
